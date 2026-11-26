@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tamagotchi Gen 1 (1996)</title>
+  <style>
+    :root {
+      --bg-page: #111317;
+      --text-main: #e6e8ec;
+      --text-dim: #8b93a1;
+      --panel-bg: #1b1f27;
+      --panel-border: #2c3340;
+
+      /* Theme mặc định: Classic 96 */
+      --shell-bg: radial-gradient(circle at 32% 24%, #fff6c9 0%, #f3da67 45%, #d6b63b 100%);
+      --shell-border: #b39224;
+      --shell-shadow: 0 22px 45px rgba(0, 0, 0, 0.55), inset 0 5px 12px rgba(255, 255, 255, 0.65), inset 0 -10px 18px rgba(138, 108, 14, 0.45);
+      --bezel-bg: linear-gradient(145deg, #2d5aa6, #1d3e7a);
+      --bezel-border: #142a54;
+      --lcd-bg: #b9c5a1;
+      --lcd-ink: #1b2217;
+      --lcd-shadow: rgba(27, 34, 23, 0.2);
+      --lcd-ghost: rgba(27, 34, 23, 0.065);
+      --lcd-pattern: rgba(27, 34, 23, 0.045);
+      --btn-bg: radial-gradient(circle at 35% 30%, #ff6b6b, #d93838 75%, #9e1f1f 100%);
+      --btn-ring: #821717;
+      --logo-color: #204587;
+      --circuit-opacity: 0;
+    }
+
+    body[data-theme="smoke"] {
+      --shell-bg: radial-gradient(circle at 30% 20%, rgba(76, 86, 102, 0.78) 0%, rgba(35, 40, 50, 0.88) 55%, rgba(16, 19, 25, 0.94) 100%);
+      --shell-border: rgba(160, 175, 198, 0.28);
+      --shell-shadow: 0 24px 50px rgba(0, 0, 0, 0.7), inset 0 4px 14px rgba(255, 255, 255, 0.22), inset 0 -10px 22px rgba(0, 0, 0, 0.65);
+      --bezel-bg: linear-gradient(145deg, rgba(24, 28, 36, 0.92), rgba(10, 12, 16, 0.96));
+      --bezel-border: rgba(255, 255, 255, 0.14);
+      --lcd-bg: #adb8a4;
+      --lcd-ink: #151c16;
+      --lcd-shadow: rgba(21, 28, 22, 0.22);
+      --lcd-ghost: rgba(21, 28, 22, 0.07);
+      --lcd-pattern: rgba(21, 28, 22, 0.04);
+      --btn-bg: radial-gradient(circle at 35% 30%, #d8dee9, #9aa4b5 75%, #636c7d 100%);
+      --btn-ring: #2f3540;
+      --logo-color: rgba(230, 236, 245, 0.72);
+      --circuit-opacity: 1;
+    }
+
+    body[data-theme="stealth"] {
+      --shell-bg: radial-gradient(circle at 30% 22%, #33373f 0%, #1c1e23 55%, #111216 100%);
+      --shell-border: #3c414b;
+      --shell-shadow: 0 24px 50px rgba(0, 0, 0, 0.75), inset 0 3px 8px rgba(255, 255, 255, 0.1), inset 0 -10px 18px rgba(0, 0, 0, 0.8);
+      --bezel-bg: linear-gradient(145deg, #22252b, #14161a);
+      --bezel-border: #343942;
+      --lcd-bg: #9eab86;
+      --lcd-ink: #172112;
+      --lcd-shadow: rgba(23, 33, 18, 0.22);
+      --lcd-ghost: rgba(23, 33, 18, 0.075);
+      --lcd-pattern: rgba(23, 33, 18, 0.05);
+      --btn-bg: radial-gradient(circle at 35% 30%, #525866, #323640 75%, #1d2026 100%);
+      --btn-ring: #0c0d10;
+      --logo-color: #7d8696;
+      --circuit-opacity: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+      touch-action: manipulation;
+    }
+
+    .app {
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* === VỎ TRỨNG === */
+    .device-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .keychain-loop {
+      width: 44px;
+      height: 22px;
+      border: 6px solid var(--shell-border);
+      border-bottom: none;
+      border-radius: 24px 24px 0 0;
+      margin-bottom: -6px;
+      position: relative;
+      z-index: 1;
+      opacity: 0.9;
+    }
+
+    .egg-shell {
+      position: relative;
+      width: min(334px, 92vw);
+      aspect-ratio: 1 / 1.18;
+      border-radius: 50% 50% 47% 47% / 58% 58% 42% 42%;
+      background: var(--shell-bg);
+      border: 3px solid var(--shell-border);
+      box-shadow: var(--shell-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 26px 24px 28px;
+      overflow: hidden;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Bo mạch ẩn cho bản Clear Smoke */
+    .smoke-circuit {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: var(--circuit-opacity);
+      transition: opacity 0.25s ease;
+      z-index: 0;
+    }
+
+    .egg-brand {
+      position: relative;
+      z-index: 2;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      color: var(--logo-color);
+      text-transform: uppercase;
+      margin-top: 2px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    /* === KHUNG MÀN HÌNH LCD === */
+    .lcd-bezel {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 10px 10px 11px;
+      border-radius: 18px;
+      background: var(--bezel-bg);
+      border: 2px solid var(--bezel-border);
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.45), 0 2px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .lcd-glass {
+      position: relative;
+      border-radius: 10px;
+      background-color: var(--lcd-bg);
+      /* Họa tiết giấy in chìm retro dưới lớp LCD */
+      background-image:
+        linear-gradient(45deg, var(--lcd-pattern) 25%, transparent 25%, transparent 75%, var(--lcd-pattern) 75%),
+        linear-gradient(45deg, var(--lcd-pattern) 25%, transparent 25%, transparent 75%, var(--lcd-pattern) 75%);
+      background-size: 14px 14px;
+      background-position: 0 0, 7px 7px;
+      border: 2px solid rgba(0, 0, 0, 0.35);
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+    }
+
+    /* Chế độ tối màn hình khi tắt đèn đi ngủ */
+    .lcd-glass.lights-off {
+      filter: brightness(0.42) contrast(1.08);
+    }
+
+    .icon-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      justify-items: center;
+      height: 22px;
+    }
+
+    .lcd-icon {
+      width: 22px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.13;
+      transition: opacity 0.08s steps(2);
+      position: relative;
+    }
+
+    .lcd-icon svg {
+      width: 18px;
+      height: 18px;
+      fill: var(--lcd-ink);
+      shape-rendering: crispEdges;
+    }
+
+    .lcd-icon.active {
+      opacity: 0.96;
+      filter: drop-shadow(1.5px 1.5px 0 var(--lcd-shadow));
+    }
+
+    .lcd-icon.blink {
+      animation: iconBlink 0.65s steps(1) infinite;
+    }
+
+    @keyframes iconBlink {
+      0%, 50% { opacity: 0.96; filter: drop-shadow(1.5px 1.5px 0 var(--lcd-shadow)); }
+      51%, 100% { opacity: 0.13; filter: none; }
+    }
+
+    .lcd-canvas-wrap {
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #lcdCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    /* === 3 NÚT A B C === */
+    .buttons-row {
+      position: relative;
+      z-index: 2;
+      width: 82%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-top: 4px;
+    }
+
+    .hw-btn-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hw-btn-group.mid {
+      transform: translateY(10px);
+    }
+
+    .hw-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid var(--btn-ring);
+      background: var(--btn-bg);
+      box-shadow: 0 5px 0 var(--btn-ring), 0 8px 14px rgba(0, 0, 0, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+      position: relative;
+    }
+
+    .hw-btn:active,
+    .hw-btn.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--btn-ring), 0 3px 6px rgba(0, 0, 0, 0.3), inset 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .hw-btn-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--logo-color);
+      opacity: 0.85;
+    }
+
+    /* === THANH ĐIỀU KHIỂN & DEBUG === */
+    .toolbar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .ui-btn {
+      background: var(--panel-bg);
+      color: var(--text-main);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 9px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ui-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ui-btn.on {
+      border-color: #6ea8fe;
+      color: #9ec5fe;
+      background: #1d2838;
+    }
+
+    .ui-btn.warn {
+      border-color: #d97706;
+      color: #fbbf24;
+    }
+
+    .debug-panel {
+      width: 100%;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
+    .debug-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--panel-border);
+      color: var(--text-dim);
+      font-weight: 700;
+    }
+
+    .debug-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px 10px;
+    }
+
+    .debug-item span {
+      color: var(--text-dim);
+    }
+
+    .debug-actions {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--panel-border);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      background: #252b36;
+      color: #d3dae6;
+      border: 1px solid #384152;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .mini-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* === MODAL ARCHIVE (SỔ SƯU TẬP 6 ADULT) === */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(360px, 100%);
+      background: #181c24;
+      border: 1px solid #303847;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .archive-slot {
+      background: #11141a;
+      border: 1px solid #282f3c;
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .archive-silhouette {
+      width: 36px;
+      height: 36px;
+      margin: 0 auto 6px;
+      border-radius: 8px;
+      background: #1e2430;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #4b5568;
+      font-weight: 800;
+    }
+
+    .hint-line {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-align: center;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body data-theme="classic">
+  <div class="app">
+    <div class="device-wrap">
+      <div class="keychain-loop"></div>
+
+      <div class="egg-shell">
+        <!-- Họa tiết bo mạch + pin CR2032 ẩn cho bản Clear Smoke -->
+        <svg class="smoke-circuit" viewBox="0 0 320 380" fill="none" aria-hidden="true">
+          <circle cx="242" cy="72" r="28" fill="rgba(220,230,242,0.14)" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+          <circle cx="242" cy="72" r="19" stroke="rgba(255,255,255,0.16)" stroke-dasharray="4 3"/>
+          <text x="228" y="76" fill="rgba(255,255,255,0.22)" font-size="9" font-family="monospace">CR2032</text>
+          <rect x="46" y="46" width="48" height="36" rx="4" fill="rgba(10,14,18,0.45)" stroke="rgba(160,185,210,0.2)"/>
+          <path d="M94 58 H160 V110 M70 82 V290 H110 M242 100 V310 H205 M40 250 H102 M218 250 H282" stroke="rgba(160,195,215,0.18)" stroke-width="2"/>
+          <circle cx="102" cy="250" r="4" fill="rgba(210,225,240,0.22)"/>
+          <circle cx="218" cy="250" r="4" fill="rgba(210,225,240,0.22)"/>
+          <circle cx="160" cy="316" r="10" stroke="rgba(210,225,240,0.18)" stroke-width="2"/>
+          <rect x="58" y="294" width="22" height="12" rx="2" fill="rgba(180,200,220,0.16)"/>
+        </svg>
+
+        <div class="egg-brand">TAMAGOTCHI 96</div>
+
+        <!-- KHUNG LCD -->
+        <div class="lcd-bezel">
+          <div class="lcd-glass" id="lcdGlass">
+            <!-- Hàng trên: 0 Feed, 1 Light, 2 Game, 3 Medicine -->
+            <div class="icon-row" id="topIcons">
+              <div class="lcd-icon" data-icon="0" title="Feed">
+                <!-- Dao & Nĩa pixel -->
+                <svg viewBox="0 0 16 16"><path d="M3 2h1v4h1V2h1v4h1V2h1v5H6v7H5V7H3V2zm8 0h2v12h-1V9h-1V2z"/></svg>
+              </div>
+              <div class="lcd-icon" data-icon="1" title="Light">
+                <!-- Bóng đèn pixel -->
+                <svg viewBox="0 0 16 16"><path d="M6 2h4v1h1v1h1v4h-1v1h-1v2H6V9H5V8H4V4h1V3h1V2zm1 2H6v3h1v2h2V7h1V4H7zm-1 8h4v1H6v-1zm1 2h2v1H7v-1z"/></svg>
+              </div>
+              <div class="lcd-icon" data-icon="2" title="Game">
+                <!-- Gậy & Bóng / Chơi game -->
+                <svg viewBox="0 0 16 16"><path d="M10 2h3v3h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v1H5v1H3v-2h1v-1h1V9h1V8h1V7h1V6h1V5h1V2zM3 3h3v3H3V3z"/></svg>
+              </div>
+              <div class="lcd-icon" data-icon="3" title="Medicine">
+                <!-- Ống tiêm pixel -->
+                <svg viewBox="0 0 16 16"><path d="M11 2h3v1h-1v1h1v1h-1l-5 5-1 1-2 1-2 2-1-1 2-2 1-2 1-1 5-5V2zm-1 3L6 9l1 1 4-4-1-1z"/></svg>
+              </div>
+            </div>
+
+            <!-- Canvas 32x16 Dot-Matrix -->
+            <div class="lcd-canvas-wrap">
+              <canvas id="lcdCanvas" width="256" height="128"></canvas>
+            </div>
+
+            <!-- Hàng dưới: 4 Toilet, 5 Status, 6 Discipline, 7 Attention -->
+            <div class="icon-row" id="bottomIcons">
+              <div class="lcd-icon" data-icon="4" title="Toilet">
+                <!-- Vịt/Bồn vệ sinh pixel -->
+                <svg viewBox="0 0 16 16"><path d="M5 3h3v2h2v2h3v3h-1v2H4v-2H3V8h2V3zm1 2v1h1V5H6zm-1 4v2h6V9H5z"/></svg>
+              </div>
+              <div class="lcd-icon" data-icon="5" title="Status">
+                <!-- Cân / Biểu đồ chỉ số -->
+                <svg viewBox="0 0 16 16"><path d="M3 3h10v10H3V3zm2 2v6h6V5H5zm2 1h2v1H8v3H7V6z"/></svg>
+              </div>
+              <div class="lcd-icon" data-icon="6" title="Discipline">
+                <!-- Mặt nói / Kỷ luật -->
+                <svg viewBox="0 0 16 16"><path d="M3 4h4v1h1v5H7v1H3V4zm1 2v2h1V6H4zm5 0h2v1H9V6zm0 2h3v1H9V8zm0 2h2v1H9v-1z"/></svg>
+              </div>
+              <div class="lcd-icon" data-icon="7" title="Attention">
+                <!-- Icon Attention (chỉ sáng khi thú gọi) -->
+                <svg viewBox="0 0 16 16"><path d="M7 2h2v8H7V2zm0 10h2v2H7v-2z"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 NÚT A B C -->
+        <div class="buttons-row">
+          <div class="hw-btn-group">
+            <button class="hw-btn" id="btnA" aria-label="Button A - Select"></button>
+            <span class="hw-btn-label">A</span>
+          </div>
+          <div class="hw-btn-group mid">
+            <button class="hw-btn" id="btnB" aria-label="Button B - Confirm"></button>
+            <span class="hw-btn-label">B</span>
+          </div>
+          <div class="hw-btn-group">
+            <button class="hw-btn" id="btnC" aria-label="Button C - Cancel"></button>
+            <span class="hw-btn-label">C</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- THANH CÔNG CỤ PHỤ -->
+    <div class="toolbar">
+      <button class="ui-btn" id="btnTheme">Vỏ: Classic</button>
+      <button class="ui-btn on" id="btnSound">Loa: BẬT</button>
+      <button class="ui-btn" id="btnSpeed">Tốc độ: x1</button>
+      <button class="ui-btn" id="btnPause">Pause: Tắt</button>
+      <button class="ui-btn" id="btnArchive">Archive (0/6)</button>
+      <button class="ui-btn warn" id="btnReset">Reset máy</button>
+    </div>
+
+    <!-- BẢNG DEBUG -->
+    <div class="debug-panel">
+      <div class="debug-header">
+        <span>DEBUG MONITOR (STEP 1)</span>
+        <span id="dbgState">CLOCK_SET</span>
+      </div>
+      <div class="debug-grid">
+        <div class="debug-item"><span>Clock:</span> <strong id="dbgClock">--:--</strong></div>
+        <div class="debug-item"><span>Stage:</span> <strong id="dbgStage">EGG</strong></div>
+        <div class="debug-item"><span>Care Mistake:</span> <strong id="dbgCM">0</strong></div>
+        <div class="debug-item"><span>Disc Mistake:</span> <strong id="dbgDM">0</strong></div>
+        <div class="debug-item"><span>Discipline:</span> <strong id="dbgDisc">0%</strong></div>
+        <div class="debug-item"><span>Selected Icon:</span> <strong id="dbgIcon">NONE</strong></div>
+      </div>
+      <div class="debug-actions">
+        <button class="mini-btn" id="btnTestAttn">Test Attention Call</button>
+        <button class="mini-btn" id="btnTestLight">Test Tắt Đèn</button>
+        <button class="mini-btn" id="btnTestEvolveSfx">Test Nhạc Tiến Hóa</button>
+      </div>
+    </div>
+
+    <div class="hint-line">
+      <strong>A</strong>: Tăng số / Chuyển icon &nbsp;·&nbsp;
+      <strong>B</strong>: Xác nhận / Xem đồng hồ &nbsp;·&nbsp;
+      <strong>C</strong>: Hủy / Chọc thú<br/>
+      (Phím tắt PC: <strong>A</strong> / <strong>S</strong> / <strong>D</strong> tương ứng 3 nút)
+    </div>
+  </div>
+
+  <!-- MODAL ARCHIVE -->
+  <div class="modal-backdrop" id="archiveModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Tamagotchi Archive (6 Adult)</h3>
+        <button class="mini-btn" id="btnCloseArchive">Đóng</button>
+      </div>
+      <div class="archive-grid" id="archiveGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       CONFIG — TOÀN BỘ THÔNG SỐ & NGƯỠNG GAME (CHỐT 1A-2A-3OK-4A-5A)
+       ===================================================================== */
+    const CONFIG = {
+      LCD_WIDTH: 32,
+      LCD_HEIGHT: 16,
+      PIXEL_SCALE: 8, // 32*8 = 256px, 16*8 = 128px
+
+      STORAGE_KEY: "tama96_save_v1",
+      ARCHIVE_KEY: "tama96_archive_v1",
+
+      // Mốc thời gian vòng đời (tính theo phút thực, 1A)
+      STAGE_DURATION_MIN: {
+        egg: 5,
+        baby: 65,
+        child: 48 * 60, // Marutchi -> Teen sau 48h
+        teen: 72 * 60,  // Teen -> Adult sau 72h
+      },
+      AGE_YEAR_MIN: 24 * 60, // 1 tuổi = 24 giờ thực
+
+      // Giờ ngủ & thức chung (2A)
+      SLEEP_START_HOUR: 21, // 21:00 đi ngủ
+      SLEEP_END_HOUR: 8,    // 08:00 thức dậy
+      LIGHT_OFF_GRACE_MIN: 15, // Quá 15p chưa tắt đèn = +1 Care Mistake
+
+      // Chỉ số & Cân nặng (4A)
+      MAX_HEARTS: 4,
+      MAX_WEIGHT: 99,
+      MIN_WEIGHT: {
+        baby: 5,
+        child: 10,
+        teen: 20,
+        adult: 30,
+      },
+      MEAL_HUNGER: 1,
+      MEAL_WEIGHT: 1,
+      SNACK_HAPPY: 1,
+      SNACK_WEIGHT: 2,
+      GAME_WEIGHT: -1,
+      GAME_ROUNDS: 5,
+      GAME_WIN_THRESHOLD: 3,
+
+      // Tốc độ tụt tim & đi ị (phút) - sẽ dùng ở Bước 2 & 3
+      DECAY_MIN: {
+        baby:  { hunger: 12, happy: 15, poop: 15 },
+        child: { hunger: 45, happy: 50, poop: 75 },
+        teen:  { hunger: 55, happy: 60, poop: 90 },
+        adult: { hunger: 60, happy: 65, poop: 120 },
+      },
+
+      // Attention, Discipline, Bệnh & Chết (4A)
+      ATTENTION_TIMEOUT_MIN: 15,
+      DISCIPLINE_STEP: 25,
+      DISCIPLINE_MAX: 100,
+      POOP_SICK_THRESHOLD: 4,
+      MEDICINE_DOSES: 2,
+      SICK_DEATH_MIN: 6 * 60,     // Bệnh quá 6h không chữa -> chết
+      NEGLECT_DEATH_MIN: 12 * 60, // 0 tim đói hoặc vui liên tục quá 12h -> chết
+
+      // Tiến hóa (3ok)
+      EVOLUTION: {
+        childToTamatchiMaxCM: 1, // 0-1 CM -> Tamatchi, >=2 -> Kuchitamatchi
+        adultRulesFromTamatchi: [
+          { id: "mametchi",    maxCM: 1, minDisc: 100, requireTeenDiscAboveZero: true },
+          { id: "ginjirotchi", maxCM: 2, minDisc: 75,  requireTeenDiscAboveZero: false },
+          { id: "maskutchi",   maxCM: 3, minDisc: 50,  requireTeenDiscAboveZero: false },
+          { id: "kuchipatchi", minCM: 4, minDisc: 100, requireTeenDiscAboveZero: true },
+          { id: "nyorotchi",   maxCM: 5, minDisc: 0,   requireTeenDiscAboveZero: false },
+          { id: "tarakotchi",  maxCM: 999, minDisc: 0, requireTeenDiscAboveZero: false },
+        ],
+        adultRulesFromKuchitamatchi: [
+          { id: "kuchipatchi", minDisc: 75 },
+          { id: "nyorotchi",   maxCM: 5 },
+          { id: "tarakotchi",  maxCM: 999 },
+        ],
+      },
+
+      // Tuổi thọ Adult (theo tuổi/ngày)
+      LIFESPAN_YEARS: {
+        mametchi:    [21, 22],
+        ginjirotchi: [17, 19],
+        maskutchi:   [14, 16],
+        kuchipatchi: [12, 14],
+        nyorotchi:   [9, 11],
+        tarakotchi:  [7, 8],
+      },
+
+      ADULTS: [
+        { id: "mametchi",    name: "Mametchi" },
+        { id: "ginjirotchi", name: "Ginjirotchi" },
+        { id: "maskutchi",   name: "Maskutchi" },
+        { id: "kuchipatchi", name: "Kuchipatchi" },
+        { id: "nyorotchi",   name: "Nyorotchi" },
+        { id: "tarakotchi",  name: "Tarakotchi" },
+      ],
+
+      SPEEDS: [1, 4, 60],
+      THEMES: [
+        { id: "classic", label: "Classic" },
+        { id: "smoke",   label: "Smoke" },
+        { id: "stealth", label: "Stealth" },
+      ],
+    };
+
+    const ICON_NAMES = ["FEED", "LIGHT", "GAME", "MED", "TOILET", "STATUS", "DISC", "ATTN"];
+
+    /* =====================================================================
+       WEB AUDIO ENGINE — GIẢ LẬP LOA PIEZO 1996 (SQUARE WAVE)
+       ===================================================================== */
+    const Sound = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function unlock() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === "suspended") {
+          ctx.resume();
+        }
+      }
+
+      function tone(freq, durationMs, delayMs = 0, volume = 0.08) {
+        if (!enabled) return;
+        unlock();
+        if (!ctx) return;
+
+        const now = ctx.currentTime + delayMs / 1000;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.005);
+        gain.gain.setValueAtTime(volume, now + durationMs / 1000 - 0.008);
+        gain.gain.linearRampToValueAtTime(0.0001, now + durationMs / 1000);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + durationMs / 1000 + 0.01);
+      }
+
+      return {
+        unlock,
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          if (enabled) this.beep();
+          return enabled;
+        },
+        beep:    () => tone(2400, 45),
+        confirm: () => { tone(2100, 40, 0); tone(2800, 60, 45); },
+        cancel:  () => tone(1500, 55),
+        reject:  () => { tone(1200, 70, 0); tone(900, 90, 80); },
+        call:    () => { tone(2600, 70, 0); tone(2600, 70, 120); },
+        happy:   () => { tone(1960, 65, 0); tone(2470, 65, 75); tone(2940, 110, 150); },
+        evolve:  () => {
+          tone(1568, 70, 0);
+          tone(1976, 70, 80);
+          tone(2349, 70, 160);
+          tone(2637, 70, 240);
+          tone(3136, 170, 320);
+        },
+        dead: () => {
+          tone(1760, 180, 0);
+          tone(1480, 180, 210);
+          tone(1175, 320, 420);
+        },
+      };
+    })();
+
+    /* =====================================================================
+       PIXEL FONT 3x5 & SPRITES CƠ BẢN (BƯỚC 1)
+       ===================================================================== */
+    const FONT_3x5 = {
+      "0": ["111","101","101","101","111"],
+      "1": ["010","110","010","010","111"],
+      "2": ["111","001","111","100","111"],
+      "3": ["111","001","111","001","111"],
+      "4": ["101","101","111","001","001"],
+      "5": ["111","100","111","001","111"],
+      "6": ["111","100","111","101","111"],
+      "7": ["111","001","001","010","010"],
+      "8": ["111","101","111","101","111"],
+      "9": ["111","101","111","001","111"],
+      ":": ["0","1","0","1","0"],
+      " ": ["00","00","00","00","00"],
+      "-": ["000","000","111","000","000"],
+      "!": ["1","1","1","0","1"],
+      "A": ["010","101","111","101","101"],
+      "B": ["110","101","110","101","110"],
+      "C": ["111","100","100","100","111"],
+      "D": ["110","101","101","101","110"],
+      "E": ["111","100","110","100","111"],
+      "F": ["111","100","110","100","100"],
+      "G": ["111","100","101","101","111"],
+      "H": ["101","101","111","101","101"],
+      "I": ["111","010","010","010","111"],
+      "K": ["101","101","110","101","101"],
+      "L": ["100","100","100","100","111"],
+      "M": ["101","111","101","101","101"],
+      "N": ["110","101","101","101","101"],
+      "O": ["111","101","101","101","111"],
+      "P": ["111","101","111","100","100"],
+      "R": ["110","101","110","101","101"],
+      "S": ["111","100","111","001","111"],
+      "T": ["111","010","010","010","010"],
+      "U": ["101","101","101","101","111"],
+      "V": ["101","101","101","101","010"],
+      "W": ["101","101","101","111","101"],
+      "X": ["101","101","010","101","101"],
+      "Y": ["101","101","010","010","010"],
+      "Z": ["111","001","010","100","111"],
+    };
+
+    const SPRITES = {
+      egg: [
+        // Frame 0: Trứng đứng thẳng
+        [
+          "....1111....",
+          "..11000011..",
+          ".1000110001.",
+          ".1001001001.",
+          "100000000001",
+          "101100001101",
+          "100011110001",
+          "100000000001",
+          ".1001111001.",
+          ".1000000001.",
+          "..11000011..",
+          "....1111....",
+        ],
+        // Frame 1: Trứng lắc nhẹ & hơi nhún
+        [
+          "............",
+          "...111111...",
+          "..10000001..",
+          ".1001100001.",
+          "100100100001",
+          "100000001101",
+          "101111000001",
+          "100000110001",
+          ".1000000001.",
+          ".1011110001.",
+          "..11000011..",
+          "....1111....",
+        ],
+      ],
+      sparkle: [
+        ".1.",
+        "101",
+        ".1.",
+      ],
+    };
+
+    /* =====================================================================
+       TRẠNG THÁI GAME (BƯỚC 1 — KHUNG NỀN SẴN CHO BƯỚC 2-4)
+       ===================================================================== */
+    function createInitialState() {
+      const now = new Date();
+      return {
+        screen: "CLOCK_SET", // CLOCK_SET | MAIN | CLOCK_VIEW
+        clockSetField: "hour", // hour | minute
+        clockHour: now.getHours(),
+        clockMinute: now.getMinutes(),
+        clockSecondAcc: 0,
+
+        stage: "egg",
+        selectedIcon: -1, // -1 là không chọn, 0..6 là 7 icon tương tác
+        attentionActive: false,
+        lightsOff: false,
+        paused: false,
+        speedIndex: 0,
+        themeIndex: 0,
+
+        careMistakes: 0,
+        disciplineMistakes: 0,
+        discipline: 0,
+
+        animFrame: 0,
+        pokeTicks: 0,
+        toastText: "",
+        toastTicks: 0,
+      };
+    }
+
+    let state = createInitialState();
+
+    /* =====================================================================
+       LCD DOT-MATRIX RENDERER (32x16 + PIXEL SHADOW + GHOST PIXELS)
+       ===================================================================== */
+    const canvas = document.getElementById("lcdCanvas");
+    const ctx = canvas.getContext("2d");
+    const lcdGlass = document.getElementById("lcdGlass");
+
+    // Buffer 32x16 (0 hoặc 1)
+    const fb = Array.from({ length: CONFIG.LCD_HEIGHT }, () =>
+      new Uint8Array(CONFIG.LCD_WIDTH)
+    );
+
+    function clearFB() {
+      for (let y = 0; y < CONFIG.LCD_HEIGHT; y++) {
+        fb[y].fill(0);
+      }
+    }
+
+    function setPx(x, y, val = 1) {
+      if (x < 0 || y < 0 || x >= CONFIG.LCD_WIDTH || y >= CONFIG.LCD_HEIGHT) return;
+      fb[y][x] = val ? 1 : 0;
+    }
+
+    function drawSprite(sprite, ox, oy) {
+      for (let r = 0; r < sprite.length; r++) {
+        const row = sprite[r];
+        for (let c = 0; c < row.length; c++) {
+          if (row[c] === "1") setPx(ox + c, oy + r, 1);
+        }
+      }
+    }
+
+    function drawText(text, ox, oy, spacing = 1) {
+      let cx = ox;
+      const upper = String(text).toUpperCase();
+      for (const ch of upper) {
+        const glyph = FONT_3x5[ch] || FONT_3x5[" "];
+        for (let r = 0; r < glyph.length; r++) {
+          for (let c = 0; c < glyph[r].length; c++) {
+            if (glyph[r][c] === "1") setPx(cx + c, oy + r, 1);
+          }
+        }
+        cx += glyph[0].length + spacing;
+      }
+      return cx - spacing;
+    }
+
+    function measureText(text, spacing = 1) {
+      let w = 0;
+      const upper = String(text).toUpperCase();
+      for (let i = 0; i < upper.length; i++) {
+        const glyph = FONT_3x5[upper[i]] || FONT_3x5[" "];
+        w += glyph[0].length + (i < upper.length - 1 ? spacing : 0);
+      }
+      return w;
+    }
+
+    function drawTextCentered(text, y) {
+      const w = measureText(text);
+      drawText(text, Math.floor((CONFIG.LCD_WIDTH - w) / 2), y);
+    }
+
+    function renderFBToCanvas() {
+      const styles = getComputedStyle(document.body);
+      const ink = styles.getPropertyValue("--lcd-ink").trim();
+      const shadow = styles.getPropertyValue("--lcd-shadow").trim();
+      const ghost = styles.getPropertyValue("--lcd-ghost").trim();
+
+      const S = CONFIG.PIXEL_SCALE;
+      const gap = 1; // Khe lưới dot-matrix mảnh
+      const size = S - gap;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 1. Vẽ ghost pixels (điểm ảnh tắt mờ ~6%)
+      ctx.fillStyle = ghost;
+      for (let y = 0; y < CONFIG.LCD_HEIGHT; y++) {
+        for (let x = 0; x < CONFIG.LCD_WIDTH; x++) {
+          ctx.fillRect(x * S, y * S, size, size);
+        }
+      }
+
+      // 2. Vẽ bóng đổ LCD cho các pixel đang bật
+      ctx.fillStyle = shadow;
+      for (let y = 0; y < CONFIG.LCD_HEIGHT; y++) {
+        for (let x = 0; x < CONFIG.LCD_WIDTH; x++) {
+          if (fb[y][x]) {
+            ctx.fillRect(x * S + 1.5, y * S + 1.5, size, size);
+          }
+        }
+      }
+
+      // 3. Vẽ pixel mực LCD thật
+      ctx.fillStyle = ink;
+      for (let y = 0; y < CONFIG.LCD_HEIGHT; y++) {
+        for (let x = 0; x < CONFIG.LCD_WIDTH; x++) {
+          if (fb[y][x]) {
+            ctx.fillRect(x * S, y * S, size, size);
+          }
+        }
+      }
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function drawScreen() {
+      clearFB();
+
+      if (state.toastTicks > 0) {
+        // Hiện thông báo ngắn gọn trên màn LCD (vd: "STEP 2")
+        drawTextCentered(state.toastText, 5);
+      } else if (state.screen === "CLOCK_SET") {
+        drawTextCentered("SET TIME", 1);
+        const hh = pad2(state.clockHour);
+        const mm = pad2(state.clockMinute);
+        const blinkOff = state.animFrame % 2 === 1;
+
+        const hText = state.clockSetField === "hour" && blinkOff ? "  " : hh;
+        const mText = state.clockSetField === "minute" && blinkOff ? "  " : mm;
+        // Vẽ cố định tọa độ để không bị nhảy ngang khi nhấp nháy
+        drawText(hText, 6, 8);
+        drawText(":", 15, 8);
+        drawText(mText, 18, 8);
+
+        // Gạch chân báo vị trí đang chỉnh
+        const ulStart = state.clockSetField === "hour" ? 6 : 18;
+        for (let x = ulStart; x < ulStart + 7; x++) setPx(x, 14, 1);
+      } else if (state.screen === "CLOCK_VIEW") {
+        drawTextCentered("CLOCK", 1);
+        const sep = state.animFrame % 2 === 0 ? ":" : " ";
+        drawText(pad2(state.clockHour), 6, 8);
+        drawText(sep, 15, 8);
+        drawText(pad2(state.clockMinute), 18, 8);
+      } else {
+        // Màn hình chính Bước 1: Quả trứng 2 frame
+        const frame = state.pokeTicks > 0 ? (state.pokeTicks % 2) : (state.animFrame % 2);
+        const offsetX = state.pokeTicks > 0 ? (state.pokeTicks % 2 === 0 ? 11 : 9) : 10;
+        drawSprite(SPRITES.egg[frame], offsetX, 3);
+
+        if (state.pokeTicks > 0) {
+          drawSprite(SPRITES.sparkle, 4, 3);
+          drawSprite(SPRITES.sparkle, 25, 3);
+        }
+
+        if (state.paused) {
+          drawText("P", 1, 1);
+        }
+      }
+
+      renderFBToCanvas();
+      syncIconsAndUI();
+    }
+
+    function showToast(text, ticks = 3) {
+      state.toastText = text;
+      state.toastTicks = ticks;
+      drawScreen();
+    }
+
+    function syncIconsAndUI() {
+      // 8 icon hàng trên & dưới
+      document.querySelectorAll(".lcd-icon").forEach((el) => {
+        const idx = Number(el.dataset.icon);
+        el.classList.remove("active", "blink");
+        if (idx === 7) {
+          if (state.attentionActive) el.classList.add("blink");
+        } else if (state.screen === "MAIN" && state.selectedIcon === idx) {
+          el.classList.add("active");
+        }
+      });
+
+      lcdGlass.classList.toggle("lights-off", state.lightsOff);
+
+      // Cập nhật title tab khi thú gọi Attention
+      document.title = state.attentionActive
+        ? "[!] Thú đang gọi! - Tamagotchi 96"
+        : "Tamagotchi Gen 1 (1996)";
+
+      // Bảng Debug
+      document.getElementById("dbgState").textContent = state.paused ? "PAUSED" : state.screen;
+      document.getElementById("dbgClock").textContent = `${pad2(state.clockHour)}:${pad2(state.clockMinute)}`;
+      document.getElementById("dbgStage").textContent = state.stage.toUpperCase();
+      document.getElementById("dbgCM").textContent = state.careMistakes;
+      document.getElementById("dbgDM").textContent = state.disciplineMistakes;
+      document.getElementById("dbgDisc").textContent = `${state.discipline}%`;
+      document.getElementById("dbgIcon").textContent =
+        state.selectedIcon >= 0 ? ICON_NAMES[state.selectedIcon] : "NONE";
+    }
+
+    /* =====================================================================
+       XỬ LÝ 3 NÚT A / B / C
+       ===================================================================== */
+    function haptic() {
+      if (navigator.vibrate) navigator.vibrate(15);
+    }
+
+    function handleButtonA() {
+      Sound.unlock();
+      haptic();
+
+      if (state.screen === "CLOCK_SET") {
+        if (state.clockSetField === "hour") {
+          state.clockHour = (state.clockHour + 1) % 24;
+        } else {
+          state.clockMinute = (state.clockMinute + 1) % 60;
+        }
+        Sound.beep();
+        drawScreen();
+        return;
+      }
+
+      if (state.screen === "CLOCK_VIEW") {
+        state.screen = "MAIN";
+        Sound.beep();
+        drawScreen();
+        return;
+      }
+
+      // Ở màn MAIN: xoay vòng 7 icon (0..6) rồi về -1 (không chọn Attention)
+      state.selectedIcon = state.selectedIcon >= 6 ? -1 : state.selectedIcon + 1;
+      Sound.beep();
+      drawScreen();
+    }
+
+    function handleButtonB() {
+      Sound.unlock();
+      haptic();
+
+      if (state.screen === "CLOCK_SET") {
+        if (state.clockSetField === "hour") {
+          state.clockSetField = "minute";
+          Sound.beep();
+        } else {
+          state.screen = "MAIN";
+          Sound.confirm();
+        }
+        drawScreen();
+        return;
+      }
+
+      if (state.screen === "CLOCK_VIEW") {
+        state.screen = "MAIN";
+        Sound.beep();
+        drawScreen();
+        return;
+      }
+
+      // Ở màn MAIN
+      if (state.selectedIcon === -1) {
+        // Không chọn icon -> B mở màn hình đồng hồ (chuẩn 1996)
+        state.screen = "CLOCK_VIEW";
+        Sound.beep();
+        drawScreen();
+        return;
+      }
+
+      // Nút Light chạy được luôn ở Bước 1 cho vui
+      if (state.selectedIcon === 1) {
+        state.lightsOff = !state.lightsOff;
+        Sound.confirm();
+        state.selectedIcon = -1;
+        drawScreen();
+        return;
+      }
+
+      // Các icon còn lại sẽ nối logic ở Bước 2 & 3
+      Sound.confirm();
+      showToast(ICON_NAMES[state.selectedIcon], 3);
+      state.selectedIcon = -1;
+    }
+
+    function handleButtonC() {
+      Sound.unlock();
+      haptic();
+
+      if (state.screen === "CLOCK_SET") {
+        if (state.clockSetField === "minute") {
+          state.clockSetField = "hour";
+          Sound.cancel();
+          drawScreen();
+        } else {
+          Sound.reject();
+        }
+        return;
+      }
+
+      if (state.screen === "CLOCK_VIEW") {
+        state.screen = "MAIN";
+        Sound.cancel();
+        drawScreen();
+        return;
+      }
+
+      // Ở màn MAIN: hủy chọn icon hoặc chọc quả trứng rung
+      if (state.selectedIcon !== -1) {
+        state.selectedIcon = -1;
+        Sound.cancel();
+      } else {
+        state.pokeTicks = 4;
+        Sound.happy();
+      }
+      drawScreen();
+    }
+
+    /* =====================================================================
+       VÒNG LẶP ANIMATION & ĐỒNG HỒ CƠ BẢN (BƯỚC 1)
+       ===================================================================== */
+    setInterval(() => {
+      state.animFrame++;
+
+      if (state.toastTicks > 0) state.toastTicks--;
+      if (state.pokeTicks > 0) state.pokeTicks--;
+
+      // Đồng hồ chạy khi đã đặt giờ và không Pause
+      if (state.screen !== "CLOCK_SET" && !state.paused) {
+        const speed = CONFIG.SPEEDS[state.speedIndex];
+        state.clockSecondAcc += 0.5 * speed; // mỗi tick 500ms
+        while (state.clockSecondAcc >= 60) {
+          state.clockSecondAcc -= 60;
+          state.clockMinute++;
+          if (state.clockMinute >= 60) {
+            state.clockMinute = 0;
+            state.clockHour = (state.clockHour + 1) % 24;
+          }
+        }
+      }
+
+      drawScreen();
+    }, 500);
+
+    /* =====================================================================
+       ARCHIVE MODAL (SẴN KHUNG 6 BÓNG ĐEN ADULT)
+       ===================================================================== */
+    function renderArchive() {
+      const saved = JSON.parse(localStorage.getItem(CONFIG.ARCHIVE_KEY) || "{}");
+      const unlockedCount = Object.keys(saved).length;
+      document.getElementById("btnArchive").textContent = `Archive (${unlockedCount}/6)`;
+
+      const grid = document.getElementById("archiveGrid");
+      grid.innerHTML = "";
+      CONFIG.ADULTS.forEach((adult) => {
+        const record = saved[adult.id];
+        const slot = document.createElement("div");
+        slot.className = "archive-slot";
+        slot.innerHTML = `
+          <div class="archive-silhouette">${record ? "★" : "?"}</div>
+          <div><strong>${record ? adult.name : "???"}</strong></div>
+          <div>${record ? `Max ${record.bestAge} tuổi` : "Chưa mở"}</div>
+        `;
+        grid.appendChild(slot);
+      });
+    }
+
+    /* =====================================================================
+       GẮN SỰ KIỆN UI & PHÍM TẮT
+       ===================================================================== */
+    document.getElementById("btnA").addEventListener("click", handleButtonA);
+    document.getElementById("btnB").addEventListener("click", handleButtonB);
+    document.getElementById("btnC").addEventListener("click", handleButtonC);
+
+    // Phím tắt PC: A / S / D
+    window.addEventListener("keydown", (e) => {
+      if (e.repeat) return;
+      const k = e.key.toLowerCase();
+      if (k === "a") { flashBtn("btnA"); handleButtonA(); }
+      if (k === "s") { flashBtn("btnB"); handleButtonB(); }
+      if (k === "d") { flashBtn("btnC"); handleButtonC(); }
+    });
+
+    function flashBtn(id) {
+      const el = document.getElementById(id);
+      el.classList.add("pressed");
+      setTimeout(() => el.classList.remove("pressed"), 110);
+    }
+
+    // Đổi vỏ máy
+    document.getElementById("btnTheme").addEventListener("click", (e) => {
+      state.themeIndex = (state.themeIndex + 1) % CONFIG.THEMES.length;
+      const theme = CONFIG.THEMES[state.themeIndex];
+      document.body.dataset.theme = theme.id;
+      e.target.textContent = `Vỏ: ${theme.label}`;
+      drawScreen();
+    });
+
+    // Bật/tắt loa
+    document.getElementById("btnSound").addEventListener("click", (e) => {
+      const on = Sound.toggle();
+      e.target.textContent = `Loa: ${on ? "BẬT" : "TẮT"}`;
+      e.target.classList.toggle("on", on);
+    });
+
+    // Đổi tốc độ x1 / x4 / x60
+    document.getElementById("btnSpeed").addEventListener("click", (e) => {
+      state.speedIndex = (state.speedIndex + 1) % CONFIG.SPEEDS.length;
+      const spd = CONFIG.SPEEDS[state.speedIndex];
+      e.target.textContent = `Tốc độ: x${spd}`;
+      e.target.classList.toggle("on", spd > 1);
+    });
+
+    // Pause
+    document.getElementById("btnPause").addEventListener("click", (e) => {
+      state.paused = !state.paused;
+      e.target.textContent = `Pause: ${state.paused ? "Bật" : "Tắt"}`;
+      e.target.classList.toggle("on", state.paused);
+      drawScreen();
+    });
+
+    // Archive Modal
+    const archiveModal = document.getElementById("archiveModal");
+    document.getElementById("btnArchive").addEventListener("click", () => {
+      renderArchive();
+      archiveModal.classList.add("open");
+    });
+    document.getElementById("btnCloseArchive").addEventListener("click", () => {
+      archiveModal.classList.remove("open");
+    });
+    archiveModal.addEventListener("click", (e) => {
+      if (e.target === archiveModal) archiveModal.classList.remove("open");
+    });
+
+    // Reset máy
+    document.getElementById("btnReset").addEventListener("click", () => {
+      const keepTheme = state.themeIndex;
+      state = createInitialState();
+      state.themeIndex = keepTheme;
+      Sound.cancel();
+      document.getElementById("btnPause").textContent = "Pause: Tắt";
+      document.getElementById("btnPause").classList.remove("on");
+      document.getElementById("btnSpeed").textContent = "Tốc độ: x1";
+      document.getElementById("btnSpeed").classList.remove("on");
+      drawScreen();
+    });
+
+    // Nút Test nhanh ở Bước 1
+    document.getElementById("btnTestAttn").addEventListener("click", () => {
+      state.attentionActive = !state.attentionActive;
+      if (state.attentionActive) Sound.call();
+      syncIconsAndUI();
+    });
+
+    document.getElementById("btnTestLight").addEventListener("click", () => {
+      state.lightsOff = !state.lightsOff;
+      Sound.beep();
+      syncIconsAndUI();
+    });
+
+    document.getElementById("btnTestEvolveSfx").addEventListener("click", () => {
+      Sound.evolve();
+    });
+
+    // Khởi chạy
+    renderArchive();
+    drawScreen();
+  </script>
+</body>
+</html>
