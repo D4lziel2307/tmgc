@@ -148,7 +148,7 @@
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.2);
     }
 
-    /* === KHUNG MÀN HÌNH LCD (FIX LẸM GÓC: WIDTH 88%) === */
+    /* === KHUNG MÀN HÌNH LCD === */
     .lcd-bezel {
       position: relative;
       z-index: 2;
@@ -176,10 +176,11 @@
       flex-direction: column;
       gap: 4px;
       overflow: hidden;
+      transition: filter 0.2s ease;
     }
 
     .lcd-glass.lights-off {
-      filter: brightness(0.42) contrast(1.08);
+      filter: brightness(0.4) contrast(1.08);
     }
 
     .icon-row {
@@ -347,6 +348,8 @@
     }
 
     .debug-item span { color: var(--text-dim); }
+    .debug-item strong.alert { color: #f87171; }
+    .debug-item strong.ok { color: #86efac; }
 
     .debug-actions {
       margin-top: 8px;
@@ -533,11 +536,11 @@
         <!-- 3 NÚT A B C -->
         <div class="buttons-row">
           <div class="hw-btn-group">
-            <button class="hw-btn" id="btnA" aria-label="Button A - Select"></button>
+            <button class="hw-btn" id="btnA" aria-label="Button A - Select / Left"></button>
             <span class="hw-btn-label">A</span>
           </div>
           <div class="hw-btn-group mid">
-            <button class="hw-btn" id="btnB" aria-label="Button B - Confirm"></button>
+            <button class="hw-btn" id="btnB" aria-label="Button B - Confirm / Right"></button>
             <span class="hw-btn-label">B</span>
           </div>
           <div class="hw-btn-group">
@@ -561,7 +564,7 @@
     <!-- BẢNG DEBUG -->
     <div class="debug-panel">
       <div class="debug-header">
-        <span>DEBUG MONITOR (STEP 2)</span>
+        <span>DEBUG MONITOR (STEP 3)</span>
         <span id="dbgState">CLOCK_SET</span>
       </div>
       <div class="debug-grid">
@@ -569,22 +572,25 @@
         <div class="debug-item"><span>Stage:</span> <strong id="dbgStage">EGG</strong></div>
         <div class="debug-item"><span>Age/Wt:</span> <strong id="dbgAgeWt">0y / 0lb</strong></div>
         <div class="debug-item"><span>Hng/Hap:</span> <strong id="dbgStats">0/4 · 0/4</strong></div>
-        <div class="debug-item"><span>Poop:</span> <strong id="dbgPoop">0</strong></div>
-        <div class="debug-item"><span>Next:</span> <strong id="dbgNext">5m</strong></div>
         <div class="debug-item"><span>Care M:</span> <strong id="dbgCM">0</strong></div>
         <div class="debug-item"><span>Disc M:</span> <strong id="dbgDM">0 (0%)</strong></div>
+        <div class="debug-item"><span>Cond:</span> <strong id="dbgCond">OK</strong></div>
+        <div class="debug-item"><span>Poop/Next:</span> <strong id="dbgPoopNext">0 · 5m</strong></div>
       </div>
       <div class="debug-actions">
-        <button class="mini-btn" id="btnSkip1">+1 Phút</button>
-        <button class="mini-btn" id="btnSkip5">+5 Phút</button>
-        <button class="mini-btn" id="btnAddPoop">Thả 1 phân</button>
-        <button class="mini-btn" id="btnSaveModal">Save / Load</button>
+        <button class="mini-btn" id="btnSkip5">+5p</button>
+        <button class="mini-btn" id="btnSkip15">+15p</button>
+        <button class="mini-btn" id="btnToggleDayNight">Ngày/Đêm</button>
+        <button class="mini-btn" id="btnTriggerDisc">Gọi Disc</button>
+        <button class="mini-btn" id="btnTriggerSick">Gây Bệnh</button>
+        <button class="mini-btn" id="btnAddPoop">+1 Phân</button>
+        <button class="mini-btn" id="btnSaveModal">Save/Load</button>
       </div>
     </div>
 
     <div class="hint-line">
-      <strong>A</strong>: Chuyển icon / Đổi mục &nbsp;·&nbsp;
-      <strong>B</strong>: Xác nhận / Xem giờ &nbsp;·&nbsp;
+      <strong>A</strong>: Chuyển icon / Trái (Game) &nbsp;·&nbsp;
+      <strong>B</strong>: Xác nhận / Phải (Game) &nbsp;·&nbsp;
       <strong>C</strong>: Hủy / Chọc thú<br/>
       (Phím tắt PC: <strong>A</strong> / <strong>S</strong> / <strong>D</strong>)
     </div>
@@ -626,7 +632,8 @@
       LCD_HEIGHT: 16,
       PIXEL_SCALE: 8,
 
-      STORAGE_KEY: "tama96_save_v2",
+      STORAGE_KEY: "tama96_save_v3",
+      LEGACY_STORAGE_KEY: "tama96_save_v2",
       ARCHIVE_KEY: "tama96_archive_v1",
 
       // Mốc thời gian vòng đời (tính theo phút thực, 1A)
@@ -636,11 +643,11 @@
         child: 48 * 60,
         teen: 72 * 60,
       },
-      AGE_YEAR_MIN: 24 * 60, // 1 tuổi = 24 giờ thực
+      AGE_YEAR_MIN: 24 * 60,
 
-      // Giờ ngủ & thức chung (2A — kích hoạt đầy đủ ở Bước 3)
-      SLEEP_START_HOUR: 21,
-      SLEEP_END_HOUR: 8,
+      // Giờ ngủ & thức chung (2A)
+      SLEEP_START_HOUR: 21, // 21:00 đi ngủ
+      SLEEP_END_HOUR: 8,    // 08:00 thức dậy
       LIGHT_OFF_GRACE_MIN: 15,
 
       // Chỉ số & Cân nặng (4A)
@@ -671,16 +678,23 @@
       },
       MAX_POOPS: 4,
 
-      // Attention, Discipline, Bệnh & Chết (4A — nối đầy đủ ở Bước 3)
+      // Attention, Discipline, Bệnh & Ngưỡng Chết (4A)
       ATTENTION_TIMEOUT_MIN: 15,
       DISCIPLINE_STEP: 25,
       DISCIPLINE_MAX: 100,
+      DISCIPLINE_CALL_INTERVAL_MIN: {
+        baby: 22,
+        child: 180,
+        teen: 240,
+        adult: 360,
+      },
       POOP_SICK_THRESHOLD: 4,
+      POOP_RESICK_MIN: 10, // Nếu chữa bệnh mà vẫn để 4 cục phân thì 10p sau bệnh lại
+      SICK_ON_MISSED_CALL_CHANCE: 0.5,
       MEDICINE_DOSES: 2,
-      SICK_DEATH_MIN: 6 * 60,
-      NEGLECT_DEATH_MIN: 12 * 60,
+      SICK_DEATH_MIN: 6 * 60,     // Kích hoạt màn hình chết ở Bước 4
+      NEGLECT_DEATH_MIN: 12 * 60, // Kích hoạt màn hình chết ở Bước 4
 
-      // Catch-up giới hạn tối đa 30 ngày để tránh treo trình duyệt
       MAX_OFFLINE_CATCHUP_MIN: 30 * 24 * 60,
 
       // Tiến hóa (3ok — nối đầy đủ ở Bước 4)
@@ -726,8 +740,6 @@
         { id: "stealth", label: "Stealth" },
       ],
     };
-
-    const ICON_NAMES = ["FEED", "LIGHT", "GAME", "MED", "TOILET", "STATUS", "DISC", "ATTN"];
 
     /* =====================================================================
        WEB AUDIO ENGINE — LOA PIEZO 1996
@@ -780,26 +792,27 @@
         reject:  () => { tone(1200, 65, 0); tone(900, 85, 75); },
         bite:    () => tone(1850, 35),
         flush:   () => { tone(1200, 45, 0); tone(1600, 45, 55); tone(2100, 55, 110); },
+        scold:   () => { tone(1900, 55, 0); tone(1400, 55, 65); tone(1900, 75, 130); },
+        heal:    () => { tone(1760, 50, 0); tone(2200, 50, 60); tone(2640, 80, 120); },
         call:    () => { tone(2600, 70, 0); tone(2600, 70, 120); },
         happy:   () => { tone(1960, 60, 0); tone(2470, 60, 70); tone(2940, 100, 140); },
-        hatch:   () => {
+        winGame: () => {
+          tone(1960, 55, 0);
+          tone(2470, 55, 65);
+          tone(2940, 55, 130);
+          tone(3520, 130, 195);
+        },
+        hatch: () => {
           tone(1568, 65, 0);
           tone(1976, 65, 75);
           tone(2349, 65, 150);
           tone(3136, 150, 225);
         },
-        evolve: () => {
-          tone(1568, 70, 0);
-          tone(1976, 70, 80);
-          tone(2349, 70, 160);
-          tone(2637, 70, 240);
-          tone(3136, 170, 320);
-        },
       };
     })();
 
     /* =====================================================================
-       PIXEL FONT 3x5 & SPRITES (BƯỚC 2)
+       PIXEL FONT 3x5 & SPRITES (BƯỚC 3)
        ===================================================================== */
     const FONT_3x5 = {
       "0": ["111","101","101","101","111"],
@@ -817,7 +830,9 @@
       "-": ["000","000","111","000","000"],
       "+": ["000","010","111","010","000"],
       "!": ["1","1","1","0","1"],
+      "?": ["111","001","010","000","010"],
       ">": ["100","010","001","010","100"],
+      "<": ["001","010","100","010","001"],
       "/": ["001","001","010","100","100"],
       ".": ["0","0","0","0","1"],
       "A": ["010","101","111","101","101"],
@@ -849,7 +864,6 @@
     };
 
     const SPRITES = {
-      // Quả trứng thuôn nhọn đỉnh (10x13) — đã fix tròn
       egg: [
         [
           "...1111...",
@@ -895,7 +909,6 @@
         ".10000001.",
         "..111111..",
       ],
-      // Babytchi (10x8) — 2 frame chuẩn Gen 1
       babytchi: [
         [
           "...1111...",
@@ -928,140 +941,88 @@
         ".11111111.",
         "..11..11..",
       ],
-      // Cơm nắm (Meal) 3 nhịp cắn (7x6)
+      babytchiSleep: [
+        "..........",
+        "..111111..",
+        ".11111111.",
+        "1100110011",
+        "1111111111",
+        "1111001111",
+        ".11111111.",
+        "..........",
+      ],
       meal: [
-        [
-          "...1...",
-          "..101..",
-          ".10001.",
-          "1000001",
-          "1011101",
-          "1111111",
-        ],
-        [
-          ".......",
-          "...11..",
-          "..1001.",
-          ".100001",
-          ".111101",
-          ".111111",
-        ],
-        [
-          ".......",
-          ".......",
-          ".......",
-          "...111.",
-          "..11101",
-          "..11111",
-        ],
+        ["...1...","..101..",".10001.","1000001","1011101","1111111"],
+        [".......","...11..","..1001.",".100001",".111101",".111111"],
+        [".......",".......",".......","...111.","..11101","..11111"],
       ],
-      // Kẹo (Snack) 3 nhịp cắn (7x5)
       snack: [
-        [
-          "1.111.1",
-          "1110111",
-          "1101011",
-          "1110111",
-          "1.111.1",
-        ],
-        [
-          "....1.1",
-          "...1111",
-          "...1011",
-          "...1111",
-          "....1.1",
-        ],
-        [
-          "......1",
-          ".....11",
-          ".....11",
-          ".....11",
-          "......1",
-        ],
+        ["1.111.1","1110111","1101011","1110111","1.111.1"],
+        ["....1.1","...1111","...1011","...1111","....1.1"],
+        ["......1",".....11",".....11",".....11","......1"],
       ],
-      // Phân 2 frame (6x6)
       poop: [
-        [
-          "..1...",
-          "...1..",
-          "..11..",
-          ".1111.",
-          "111111",
-          ".1111.",
-        ],
-        [
-          "...1..",
-          "..1...",
-          "..11..",
-          ".1111.",
-          "111111",
-          ".1111.",
-        ],
+        ["..1...","...1..","..11..",".1111.","111111",".1111."],
+        ["...1..","..1...","..11..",".1111.","111111",".1111."],
       ],
-      // Tim đầy & rỗng (7x6)
-      heartFull: [
-        ".11.11.",
-        "1111111",
-        "1111111",
+      // Đầu lâu báo bệnh (7x7)
+      skull: [
         ".11111.",
-        "..111..",
-        "...1...",
+        "1111111",
+        "1011101",
+        "1111111",
+        ".11011.",
+        ".10101.",
+        "..1.1..",
+      ],
+      // Ống tiêm thuốc (7x7)
+      syringe: [
+        "....111",
+        ".....1.",
+        "...111.",
+        "..101..",
+        ".111...",
+        "1.1....",
+        "1......",
+      ],
+      // Vạch mắng Discipline (5x6)
+      scoldLines: [
+        "1..1.",
+        ".1..1",
+        ".....",
+        "111..",
+        ".....",
+        ".1..1",
+      ],
+      heartFull: [
+        ".11.11.","1111111","1111111",".11111.","..111..","...1...",
       ],
       heartEmpty: [
-        ".11.11.",
-        "1001001",
-        "1000001",
-        ".10001.",
-        "..101..",
-        "...1...",
+        ".11.11.","1001001","1000001",".10001.","..101..","...1...",
       ],
-      // Icon nhỏ cho màn Status
-      iconCake: [
-        "..1..",
-        ".111.",
-        "10101",
-        "11111",
-        "11111",
-      ],
-      iconScale: [
-        ".111.",
-        "10101",
-        "11111",
-        "10001",
-        "11111",
-      ],
-      sparkle: [
-        ".1.",
-        "101",
-        ".1.",
-      ],
-      note: [
-        "..11",
-        "..1.",
-        "111.",
-        "111.",
-      ],
-      sweat: [
-        ".1.",
-        "101",
-        "111",
-      ],
+      iconCake:  ["..1..",".111.","10101","11111","11111"],
+      iconScale: [".111.","10101","11111","10001","11111"],
+      sparkle:   [".1.","101",".1."],
+      note:      ["..11","..1.","111.","111."],
+      sweat:     [".1.","101","111"],
+      check:     ["....1","...1.","1.1..",".1..."],
+      cross:     ["1...1",".1.1.","..1..",".1.1.","1...1"],
     };
 
     /* =====================================================================
-       STATE & PERSISTENCE (LOCALSTORAGE + CATCH-UP)
+       STATE & PERSISTENCE (MIGRATE V2 -> V3 + CATCH-UP)
        ===================================================================== */
     function createInitialState() {
       const now = new Date();
       return {
-        version: 2,
-        screen: "CLOCK_SET", // CLOCK_SET | MAIN | CLOCK_VIEW | FEED_MENU | STATUS
+        version: 3,
+        screen: "CLOCK_SET", // CLOCK_SET | MAIN | CLOCK_VIEW | FEED_MENU | STATUS | GAME
         clockSetField: "hour",
         clockHour: now.getHours(),
         clockMinute: now.getMinutes(),
         clockSecondAcc: 0,
 
-        stage: "egg", // egg | baby (child/teen/adult ở Bước 4)
+        stage: "egg",
         species: "egg",
         age: 0,
         weight: 0,
@@ -1070,40 +1031,63 @@
         discipline: 0,
         poopCount: 0,
 
+        // Mistake tích lũy (KHÔNG reset khi tiến hóa)
         careMistakes: 0,
         disciplineMistakes: 0,
         disciplineAtTeen: null,
 
-        // Đồng hồ nội bộ tính theo phút
+        // Thời gian & Bộ đếm chỉ số (phút)
         stageAgeMin: 0,
         totalAgeMin: 0,
         hungerTimerMin: 0,
         happyTimerMin: 0,
         poopTimerMin: 0,
 
-        // UI & Điều khiển
-        selectedIcon: -1,
-        feedOption: 0, // 0 = MEAL, 1 = SNACK
-        statusPage: 0, // 0..4: Age, Weight, Disc, Hunger, Happy
+        // Attention & Care Mistake timers
+        hungerCallMin: 0,
+        hungerMistakeGiven: false,
+        happyCallMin: 0,
+        happyMistakeGiven: false,
+        neglectMin: 0,
+
+        // Discipline Call
+        disciplineCallActive: false,
+        disciplineCallMin: 0,
+        disciplineCooldownMin: 0,
+
+        // Bệnh & Thuốc
+        isSick: false,
+        medicineLeft: 0,
+        sickMin: 0,
+        poopSickTimerMin: 0,
+
+        // Ngủ / Thức & Đèn
+        isSleeping: false,
         lightsOff: false,
+        sleepLightTimerMin: 0,
+        sleepLightMistakeGiven: false,
+
+        // UI
+        selectedIcon: -1,
+        feedOption: 0,
+        statusPage: 0,
         paused: false,
         speedIndex: 0,
         themeIndex: 0,
         soundEnabled: true,
 
-        // Vị trí thú & Animation
         petX: 11,
-        petDir: 1, // 1 = phải, -1 = trái
+        petDir: 1,
         lastRealTs: Date.now(),
       };
     }
 
     let state = createInitialState();
 
-    // Runtime animation (không cần lưu localStorage)
     const runtime = {
       animFrame: 0,
-      action: null, // null | { type, step, maxSteps, payload }
+      action: null, // { type, step, maxSteps, payload }
+      game: null,   // { round, wins, losses, phase, playerChoice, petChoice, ticks }
       toastText: "",
       toastTicks: 0,
       lastLoopTs: Date.now(),
@@ -1114,24 +1098,25 @@
       try {
         state.lastRealTs = Date.now();
         localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        // Bỏ qua nếu private mode chặn storage
-      }
+      } catch (e) {}
     }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+        const raw =
+          localStorage.getItem(CONFIG.STORAGE_KEY) ||
+          localStorage.getItem(CONFIG.LEGACY_STORAGE_KEY);
         if (!raw) return false;
         const parsed = JSON.parse(raw);
-        if (!parsed || parsed.version !== 2) return false;
+        if (!parsed || (parsed.version !== 3 && parsed.version !== 2)) return false;
 
-        state = Object.assign(createInitialState(), parsed);
+        state = Object.assign(createInitialState(), parsed, { version: 3 });
+        if (state.screen === "GAME") state.screen = "MAIN";
         Sound.setEnabled(state.soundEnabled);
         applyThemeUI();
         applyToolbarUI();
 
-        // Tính bù thời gian thực (Offline Catch-up theo 5A)
+        // Catch-up thời gian thực (5A)
         if (state.screen !== "CLOCK_SET" && !state.paused && state.lastRealTs) {
           const elapsedMs = Math.max(0, Date.now() - state.lastRealTs);
           const elapsedMin = Math.min(
@@ -1155,13 +1140,68 @@
     }
 
     /* =====================================================================
-       ENGINE MÔ PHỎNG TỪNG PHÚT (BƯỚC 2)
+       ENGINE MÔ PHỎNG TỪNG PHÚT (BƯỚC 3: ATTENTION, DISC, BỆNH, NGỦ/THỨC)
        ===================================================================== */
+    function isSleepHour(hour) {
+      if (CONFIG.SLEEP_START_HOUR > CONFIG.SLEEP_END_HOUR) {
+        return hour >= CONFIG.SLEEP_START_HOUR || hour < CONFIG.SLEEP_END_HOUR;
+      }
+      return hour >= CONFIG.SLEEP_START_HOUR && hour < CONFIG.SLEEP_END_HOUR;
+    }
+
     function advanceClockOneMinute() {
       state.clockMinute++;
       if (state.clockMinute >= 60) {
         state.clockMinute = 0;
         state.clockHour = (state.clockHour + 1) % 24;
+      }
+    }
+
+    function triggerSickness(silent = false) {
+      if (state.isSick || state.stage === "egg") return;
+      state.isSick = true;
+      state.medicineLeft = CONFIG.MEDICINE_DOSES;
+      state.sickMin = 0;
+      state.disciplineCallActive = false;
+      state.disciplineCallMin = 0;
+      if (!silent) Sound.call();
+    }
+
+    function triggerDisciplineCall(silent = false) {
+      if (state.stage === "egg" || state.isSleeping || state.isSick) return false;
+      if (state.hunger < 1 || state.happy < 1) return false;
+      if (state.discipline >= CONFIG.DISCIPLINE_MAX) return false;
+      if (state.disciplineCallActive) return false;
+
+      state.disciplineCallActive = true;
+      state.disciplineCallMin = 0;
+      state.disciplineCooldownMin = 0;
+      if (!silent) Sound.call();
+      return true;
+    }
+
+    function syncSleepState(silent = false) {
+      if (state.stage === "egg") return;
+      const shouldSleep = isSleepHour(state.clockHour);
+
+      if (shouldSleep && !state.isSleeping) {
+        // Vừa đến giờ đi ngủ
+        state.isSleeping = true;
+        state.sleepLightTimerMin = 0;
+        state.sleepLightMistakeGiven = false;
+        state.disciplineCallActive = false;
+        state.disciplineCallMin = 0;
+        if (state.screen === "FEED_MENU" || state.screen === "GAME") {
+          state.screen = "MAIN";
+          runtime.game = null;
+        }
+        if (!state.lightsOff && !silent) Sound.call();
+      } else if (!shouldSleep && state.isSleeping) {
+        // Thức dậy buổi sáng -> tự bật đèn sáng lại
+        state.isSleeping = false;
+        state.lightsOff = false;
+        state.sleepLightTimerMin = 0;
+        state.sleepLightMistakeGiven = false;
       }
     }
 
@@ -1178,7 +1218,21 @@
       state.hungerTimerMin = 0;
       state.happyTimerMin = 0;
       state.poopTimerMin = 0;
+      state.hungerCallMin = 0;
+      state.hungerMistakeGiven = false;
+      state.happyCallMin = 0;
+      state.happyMistakeGiven = false;
+      state.neglectMin = 0;
+      state.disciplineCallActive = false;
+      state.disciplineCallMin = 0;
+      state.disciplineCooldownMin = 0;
+      state.isSick = false;
+      state.medicineLeft = 0;
+      state.sickMin = 0;
+      state.poopSickTimerMin = 0;
       state.petX = 11;
+
+      syncSleepState(silent);
 
       if (!silent) {
         state.screen = "MAIN";
@@ -1199,40 +1253,148 @@
         return;
       }
 
-      // Giai đoạn đã nở (Bước 2: Babytchi; Bước 4 nối tiếp Child/Teen/Adult)
+      // Cập nhật tuổi & thời gian sống (vẫn chạy lúc ngủ)
       state.stageAgeMin++;
       state.totalAgeMin++;
       state.age = Math.floor(state.totalAgeMin / CONFIG.AGE_YEAR_MIN);
 
+      // Kiểm tra chuyển trạng thái Ngủ / Thức
+      syncSleepState(silent);
+
+      if (state.isSleeping) {
+        // Luật 2A: Lúc ngủ đóng băng chỉ số. Quá 15p chưa tắt đèn = +1 Care Mistake
+        if (!state.lightsOff) {
+          state.sleepLightTimerMin++;
+          if (
+            state.sleepLightTimerMin >= CONFIG.LIGHT_OFF_GRACE_MIN &&
+            !state.sleepLightMistakeGiven
+          ) {
+            state.careMistakes++;
+            state.sleepLightMistakeGiven = true;
+          }
+        }
+        return;
+      }
+
+      // === ĐANG THỨC ===
       const decay = CONFIG.DECAY_MIN[state.stage] || CONFIG.DECAY_MIN.baby;
 
-      // Tụt tim đói
+      // 1. Tụt tim Đói
       state.hungerTimerMin++;
       if (state.hungerTimerMin >= decay.hunger) {
         state.hungerTimerMin = 0;
         if (state.hunger > 0) {
           state.hunger--;
-          if (state.hunger === 0 && !silent) Sound.call();
+          if (state.hunger === 0) {
+            state.disciplineCallActive = false;
+            if (!silent) Sound.call();
+          }
         }
       }
 
-      // Tụt tim vui
+      // 2. Tụt tim Vui
       state.happyTimerMin++;
       if (state.happyTimerMin >= decay.happy) {
         state.happyTimerMin = 0;
         if (state.happy > 0) {
           state.happy--;
-          if (state.happy === 0 && !silent) Sound.call();
+          if (state.happy === 0) {
+            state.disciplineCallActive = false;
+            if (!silent) Sound.call();
+          }
         }
       }
 
-      // Tự đi ị
+      // 3. Tự đi ị & Bệnh do tích nhiều phân (>=4)
       state.poopTimerMin++;
       if (state.poopTimerMin >= decay.poop) {
         state.poopTimerMin = 0;
         if (state.poopCount < CONFIG.MAX_POOPS) {
           state.poopCount++;
-          if (!silent) Sound.beep();
+          if (state.poopCount >= CONFIG.POOP_SICK_THRESHOLD) {
+            triggerSickness(silent);
+          } else if (!silent) {
+            Sound.beep();
+          }
+        }
+      }
+
+      if (state.poopCount >= CONFIG.POOP_SICK_THRESHOLD && !state.isSick) {
+        state.poopSickTimerMin++;
+        if (state.poopSickTimerMin >= CONFIG.POOP_RESICK_MIN) {
+          state.poopSickTimerMin = 0;
+          triggerSickness(silent);
+        }
+      } else {
+        state.poopSickTimerMin = 0;
+      }
+
+      // 4. Attention Đói / Vui = 0 -> Quá 15p = +1 Care Mistake (có thể gây bệnh)
+      if (state.hunger === 0) {
+        state.hungerCallMin++;
+        if (
+          state.hungerCallMin >= CONFIG.ATTENTION_TIMEOUT_MIN &&
+          !state.hungerMistakeGiven
+        ) {
+          state.careMistakes++;
+          state.hungerMistakeGiven = true;
+          if (Math.random() < CONFIG.SICK_ON_MISSED_CALL_CHANCE) {
+            triggerSickness(silent);
+          }
+        }
+      } else {
+        state.hungerCallMin = 0;
+        state.hungerMistakeGiven = false;
+      }
+
+      if (state.happy === 0) {
+        state.happyCallMin++;
+        if (
+          state.happyCallMin >= CONFIG.ATTENTION_TIMEOUT_MIN &&
+          !state.happyMistakeGiven
+        ) {
+          state.careMistakes++;
+          state.happyMistakeGiven = true;
+          if (Math.random() < CONFIG.SICK_ON_MISSED_CALL_CHANCE) {
+            triggerSickness(silent);
+          }
+        }
+      } else {
+        state.happyCallMin = 0;
+        state.happyMistakeGiven = false;
+      }
+
+      // Bộ đếm bỏ bê liên tục (dùng cho điều kiện chết ở Bước 4)
+      if (state.hunger === 0 || state.happy === 0) {
+        state.neglectMin++;
+      } else {
+        state.neglectMin = 0;
+      }
+
+      // 5. Bộ đếm thời gian bệnh (dùng cho điều kiện chết ở Bước 4)
+      if (state.isSick) {
+        state.sickMin++;
+      }
+
+      // 6. Đòi Discipline (chỉ gọi khi không bệnh, còn >=1 tim đói và >=1 tim vui)
+      if (state.disciplineCallActive) {
+        state.disciplineCallMin++;
+        if (state.disciplineCallMin >= CONFIG.ATTENTION_TIMEOUT_MIN) {
+          state.disciplineMistakes++;
+          state.disciplineCallActive = false;
+          state.disciplineCallMin = 0;
+        }
+      } else if (
+        !state.isSick &&
+        state.hunger >= 1 &&
+        state.happy >= 1 &&
+        state.discipline < CONFIG.DISCIPLINE_MAX
+      ) {
+        state.disciplineCooldownMin++;
+        const interval =
+          CONFIG.DISCIPLINE_CALL_INTERVAL_MIN[state.stage] || 22;
+        if (state.disciplineCooldownMin >= interval) {
+          triggerDisciplineCall(silent);
         }
       }
     }
@@ -1246,7 +1408,76 @@
 
     function isAttentionNeeded() {
       if (state.stage === "egg") return false;
-      return state.hunger === 0 || state.happy === 0;
+      if (state.isSleeping) return !state.lightsOff;
+      return (
+        state.hunger === 0 ||
+        state.happy === 0 ||
+        state.disciplineCallActive ||
+        state.isSick
+      );
+    }
+
+    /* =====================================================================
+       MINI-GAME ĐOÁN HƯỚNG (5 LƯỢT — THẮNG >=3 = +1 TIM VUI, -1 CÂN)
+       ===================================================================== */
+    function startGuessGame() {
+      state.screen = "GAME";
+      runtime.game = {
+        round: 1,
+        wins: 0,
+        losses: 0,
+        phase: "WAIT_INPUT", // WAIT_INPUT | REVEAL | SUMMARY
+        playerChoice: null,
+        petChoice: null,
+        wonLast: false,
+        ticks: 0,
+      };
+      Sound.confirm();
+      drawScreen();
+    }
+
+    function submitGameGuess(dir) {
+      const g = runtime.game;
+      if (!g || g.phase !== "WAIT_INPUT") return;
+
+      g.playerChoice = dir;
+      g.petChoice = Math.random() < 0.5 ? "L" : "R";
+      g.wonLast = g.playerChoice === g.petChoice;
+      if (g.wonLast) {
+        g.wins++;
+        Sound.happy();
+      } else {
+        g.losses++;
+        Sound.reject();
+      }
+      g.phase = "REVEAL";
+      g.ticks = 3;
+      drawScreen();
+    }
+
+    function finishGuessGame() {
+      const g = runtime.game;
+      const wonMatch = g && g.wins >= CONFIG.GAME_WIN_THRESHOLD;
+      runtime.game = null;
+      state.screen = "MAIN";
+
+      // Trừ 1 cân nhưng không tụt quá cân tối thiểu
+      const minW = CONFIG.MIN_WEIGHT[state.stage] || CONFIG.MIN_WEIGHT.baby;
+      state.weight = Math.max(minW, state.weight + CONFIG.GAME_WEIGHT);
+
+      if (wonMatch) {
+        state.happy = Math.min(CONFIG.MAX_HEARTS, state.happy + 1);
+        state.happyTimerMin = 0;
+        state.happyCallMin = 0;
+        state.happyMistakeGiven = false;
+        saveState();
+        Sound.winGame();
+        startAction("HAPPY", 5);
+      } else {
+        saveState();
+        Sound.reject();
+        startAction("REJECT", 4);
+      }
     }
 
     /* =====================================================================
@@ -1382,7 +1613,6 @@
       return String(n).padStart(2, "0");
     }
 
-    // Tọa độ tối đa 4 cục phân ở góc phải màn hình
     const POOP_SLOTS = [
       { x: 25, y: 9 },
       { x: 19, y: 9 },
@@ -1418,7 +1648,6 @@
       }
 
       if (act.type === "EATING") {
-        // 6 bước (0..5): 3 nhịp cắn cơm/kẹo
         const biteStage = Math.min(2, Math.floor(act.step / 2));
         const foodFrames = act.payload.food === "meal" ? SPRITES.meal : SPRITES.snack;
         const mouthOpen = act.step % 2 === 0;
@@ -1428,21 +1657,34 @@
       }
 
       if (act.type === "FLUSHING") {
-        // Sóng nước quét từ phải sang trái (x = 30 -> -4)
         const waveX = 30 - act.step * 4;
-        // Vẽ phân chưa bị sóng quét qua
         drawPoops(waveX);
-        // Vẽ thú đứng né bên trái
         if (waveX > 14) {
           drawSprite(SPRITES.babytchi[act.step % 2], 3, 7);
         }
-        // Vẽ cột sóng nước 4px rộng
         for (let y = 0; y < CONFIG.LCD_HEIGHT; y++) {
           const curve = (y + act.step) % 4 === 0 ? 1 : 0;
           setPx(waveX + curve, y, 1);
           setPx(waveX + 1 + curve, y, 1);
           if (y % 2 === 0) setPx(waveX + 3, y, 1);
         }
+        return;
+      }
+
+      if (act.type === "MEDICINE") {
+        const syrX = 18 - (act.step % 2) * 2;
+        drawSprite(SPRITES.babytchi[0], 5, 7);
+        drawSprite(SPRITES.syringe, syrX, 4);
+        if (act.step >= 2) drawSprite(SPRITES.sparkle, 26, 2);
+        return;
+      }
+
+      if (act.type === "SCOLD") {
+        // Mắng kỷ luật: vạch tiếng quát bên trái + thú đứng im toát mồ hôi
+        const shakeX = act.step % 2 === 0 ? 15 : 16;
+        if (act.step % 2 === 0) drawSprite(SPRITES.scoldLines, 6, 4);
+        drawSprite(SPRITES.babytchi[0], shakeX, 7);
+        drawSprite(SPRITES.sweat, 26, 4);
         return;
       }
 
@@ -1471,6 +1713,43 @@
         drawSprite(SPRITES.sparkle, 4, 3);
         drawSprite(SPRITES.sparkle, 25, 3);
       }
+    }
+
+    function drawGameScreen() {
+      const g = runtime.game;
+      if (!g) return;
+
+      if (g.phase === "WAIT_INPUT") {
+        // Hàng trên: lượt chơi + tỉ số
+        drawText(`${g.round}/${CONFIG.GAME_ROUNDS}`, 1, 0);
+        drawText(`${g.wins}-${g.losses}`, 19, 0);
+        // Hai mũi tên gợi ý A (Trái) / B (Phải)
+        const blink = runtime.animFrame % 2 === 0;
+        if (blink) {
+          drawText("<", 2, 9);
+          drawText(">", 27, 9);
+        }
+        drawSprite(SPRITES.babytchi[runtime.animFrame % 2], 11, 7);
+        return;
+      }
+
+      if (g.phase === "REVEAL") {
+        // Thú nhảy sang trái hoặc phải theo petChoice
+        const isLeft = g.petChoice === "L";
+        const px = isLeft ? 3 : 19;
+        drawSprite(SPRITES.babytchi[1], px, 7, isLeft);
+
+        // Hiện mũi tên bạn đoán ở trên + dấu đúng/sai
+        drawText(g.playerChoice === "L" ? "<" : ">", 14, 1);
+        const iconX = isLeft ? 22 : 5;
+        drawSprite(g.wonLast ? SPRITES.check : SPRITES.cross, iconX, 9);
+        return;
+      }
+
+      // SUMMARY
+      const wonMatch = g.wins >= CONFIG.GAME_WIN_THRESHOLD;
+      drawTextCentered(wonMatch ? "YOU WIN!" : "LOSE", 2);
+      drawTextCentered(`${g.wins} - ${g.losses}`, 9);
     }
 
     function drawStatusScreen() {
@@ -1505,6 +1784,38 @@
       }
     }
 
+    function drawMainScreen() {
+      if (state.stage === "egg") {
+        drawSprite(SPRITES.egg[runtime.animFrame % 2], 11, 2);
+      } else if (state.isSleeping) {
+        // Thú ngủ + chữ Z bay chậm
+        drawSprite(SPRITES.babytchiSleep, 9, 7);
+        const zTick = runtime.animFrame % 2;
+        drawText("Z", 21, zTick === 0 ? 5 : 4);
+        drawText("Z", 26, zTick === 0 ? 2 : 1);
+        if (state.poopCount > 0) drawPoops();
+      } else if (state.isSick) {
+        // Thú bệnh: đứng run bên trái + đầu lâu bên phải
+        const shiverX = 6 + (runtime.animFrame % 2);
+        drawSprite(SPRITES.babytchi[0], shiverX, 7);
+        const skullY = runtime.animFrame % 2 === 0 ? 1 : 2;
+        drawSprite(SPRITES.skull, 22, skullY);
+        if (state.poopCount > 0) {
+          drawSprite(SPRITES.poop[runtime.animFrame % 2], 24, 9);
+        }
+      } else {
+        // Bình thường
+        const f = runtime.animFrame % 2;
+        drawSprite(SPRITES.babytchi[f], state.petX, 7, state.petDir < 0);
+        if (state.disciplineCallActive && runtime.animFrame % 2 === 0) {
+          drawText("!", state.petX + 11, 2);
+        }
+        drawPoops();
+      }
+
+      if (state.paused) drawText("P", 1, 1);
+    }
+
     function drawScreen() {
       clearFB();
 
@@ -1533,16 +1844,10 @@
         drawText(state.feedOption === 1 ? ">SNACK" : " SNACK", 3, 9);
       } else if (state.screen === "STATUS") {
         drawStatusScreen();
+      } else if (state.screen === "GAME") {
+        drawGameScreen();
       } else {
-        // Màn hình chính
-        if (state.stage === "egg") {
-          drawSprite(SPRITES.egg[runtime.animFrame % 2], 11, 2);
-        } else {
-          const f = runtime.animFrame % 2;
-          drawSprite(SPRITES.babytchi[f], state.petX, 7, state.petDir < 0);
-          drawPoops();
-        }
-        if (state.paused) drawText("P", 1, 1);
+        drawMainScreen();
       }
 
       renderFBToCanvas();
@@ -1560,6 +1865,7 @@
         } else if (
           (state.screen === "MAIN" && state.selectedIcon === idx) ||
           (state.screen === "FEED_MENU" && idx === 0) ||
+          (state.screen === "GAME" && idx === 2) ||
           (state.screen === "STATUS" && idx === 5)
         ) {
           el.classList.add("active");
@@ -1577,18 +1883,26 @@
       document.getElementById("dbgStage").textContent = state.species.toUpperCase();
       document.getElementById("dbgAgeWt").textContent = `${state.age}y / ${state.weight}lb`;
       document.getElementById("dbgStats").textContent = `${state.hunger}/4 · ${state.happy}/4`;
-      document.getElementById("dbgPoop").textContent = `${state.poopCount}/${CONFIG.MAX_POOPS}`;
       document.getElementById("dbgCM").textContent = state.careMistakes;
       document.getElementById("dbgDM").textContent = `${state.disciplineMistakes} (${state.discipline}%)`;
 
-      const nextEl = document.getElementById("dbgNext");
-      if (state.stage === "egg") {
-        const rem = Math.max(0, CONFIG.STAGE_DURATION_MIN.egg - state.stageAgeMin);
-        nextEl.textContent = `Hatch ${rem}m`;
+      const condEl = document.getElementById("dbgCond");
+      const condTags = [];
+      if (state.isSleeping) condTags.push(state.lightsOff ? "SLEEP(OFF)" : "SLEEP(ON!)");
+      if (state.isSick) condTags.push(`SICK(${state.medicineLeft})`);
+      if (state.disciplineCallActive) condTags.push(`DISC(${15 - state.disciplineCallMin}m)`);
+      if (condTags.length === 0) {
+        condEl.textContent = "OK";
+        condEl.className = "ok";
       } else {
-        const rem = Math.max(0, CONFIG.STAGE_DURATION_MIN.baby - state.stageAgeMin);
-        nextEl.textContent = rem > 0 ? `Child ${rem}m` : "Step 4";
+        condEl.textContent = condTags.join(" ");
+        condEl.className = "alert";
       }
+
+      const remText = state.stage === "egg"
+        ? `Hatch ${Math.max(0, CONFIG.STAGE_DURATION_MIN.egg - state.stageAgeMin)}m`
+        : `${Math.max(0, CONFIG.STAGE_DURATION_MIN.baby - state.stageAgeMin)}m`;
+      document.getElementById("dbgPoopNext").textContent = `${state.poopCount}/4 · ${remText}`;
     }
 
     /* =====================================================================
@@ -1615,6 +1929,11 @@
         state.screen = "MAIN";
         Sound.beep();
         drawScreen();
+        return;
+      }
+
+      if (state.screen === "GAME") {
+        submitGameGuess("L");
         return;
       }
 
@@ -1663,7 +1982,19 @@
         return;
       }
 
+      if (state.screen === "GAME") {
+        submitGameGuess("R");
+        return;
+      }
+
       if (state.screen === "FEED_MENU") {
+        // Nếu đang đòi kỷ luật -> từ chối ăn để nhắc bấm Discipline
+        if (state.disciplineCallActive) {
+          state.screen = "MAIN";
+          Sound.reject();
+          startAction("REJECT", 4);
+          return;
+        }
         if (state.feedOption === 0) {
           // MEAL
           if (state.hunger >= CONFIG.MAX_HEARTS) {
@@ -1675,6 +2006,8 @@
           state.hunger = Math.min(CONFIG.MAX_HEARTS, state.hunger + CONFIG.MEAL_HUNGER);
           state.weight = Math.min(CONFIG.MAX_WEIGHT, state.weight + CONFIG.MEAL_WEIGHT);
           state.hungerTimerMin = 0;
+          state.hungerCallMin = 0;
+          state.hungerMistakeGiven = false;
           state.screen = "MAIN";
           saveState();
           Sound.bite();
@@ -1690,6 +2023,8 @@
           state.happy = Math.min(CONFIG.MAX_HEARTS, state.happy + CONFIG.SNACK_HAPPY);
           state.weight = Math.min(CONFIG.MAX_WEIGHT, state.weight + CONFIG.SNACK_WEIGHT);
           state.happyTimerMin = 0;
+          state.happyCallMin = 0;
+          state.happyMistakeGiven = false;
           state.screen = "MAIN";
           saveState();
           Sound.bite();
@@ -1714,48 +2049,39 @@
       }
 
       const icon = state.selectedIcon;
+      state.selectedIcon = -1;
 
-      // Icon 5: STATUS (xem được kể cả lúc còn là trứng)
+      // Icon 5: STATUS (luôn mở được)
       if (icon === 5) {
         state.statusPage = 0;
         state.screen = "STATUS";
-        state.selectedIcon = -1;
         Sound.confirm();
         drawScreen();
         return;
       }
 
-      // Icon 1: LIGHT
+      // Icon 1: LIGHT (luôn bật/tắt được)
       if (icon === 1) {
         state.lightsOff = !state.lightsOff;
-        state.selectedIcon = -1;
+        if (state.isSleeping && state.lightsOff) {
+          state.sleepLightTimerMin = 0;
+        }
         Sound.confirm();
         saveState();
         drawScreen();
         return;
       }
 
-      // Còn lại nếu đang là trứng thì từ chối
-      if (state.stage === "egg") {
-        state.selectedIcon = -1;
+      // Đang là trứng hoặc đang ngủ -> khóa các hành động chăm sóc
+      if (state.stage === "egg" || state.isSleeping) {
         Sound.reject();
-        startAction("REJECT", 4);
+        if (state.stage === "egg") startAction("REJECT", 4);
+        else drawScreen();
         return;
       }
 
-      // Icon 0: FEED
-      if (icon === 0) {
-        state.feedOption = 0;
-        state.screen = "FEED_MENU";
-        state.selectedIcon = -1;
-        Sound.confirm();
-        drawScreen();
-        return;
-      }
-
-      // Icon 4: TOILET
+      // Icon 4: TOILET (dọn được kể cả khi đang bệnh)
       if (icon === 4) {
-        state.selectedIcon = -1;
         if (state.poopCount === 0) {
           Sound.reject();
           startAction("REJECT", 4);
@@ -1766,10 +2092,71 @@
         return;
       }
 
-      // Icon 2 (Game), 3 (Medicine), 6 (Discipline) -> Bước 3
-      state.selectedIcon = -1;
-      Sound.beep();
-      showToast("STEP 3", 3);
+      // Icon 3: MEDICINE
+      if (icon === 3) {
+        if (!state.isSick) {
+          Sound.reject();
+          startAction("REJECT", 4);
+          return;
+        }
+        state.medicineLeft = Math.max(0, state.medicineLeft - 1);
+        const cured = state.medicineLeft === 0;
+        if (cured) {
+          state.isSick = false;
+          state.sickMin = 0;
+          state.poopSickTimerMin = 0;
+        }
+        saveState();
+        Sound.heal();
+        startAction("MEDICINE", 4, { cured });
+        return;
+      }
+
+      // Đang bệnh -> khóa Feed, Game, Discipline
+      if (state.isSick) {
+        Sound.reject();
+        startAction("REJECT", 4);
+        return;
+      }
+
+      // Icon 0: FEED
+      if (icon === 0) {
+        state.feedOption = 0;
+        state.screen = "FEED_MENU";
+        Sound.confirm();
+        drawScreen();
+        return;
+      }
+
+      // Icon 2: GAME
+      if (icon === 2) {
+        if (state.disciplineCallActive) {
+          Sound.reject();
+          startAction("REJECT", 4);
+          return;
+        }
+        startGuessGame();
+        return;
+      }
+
+      // Icon 6: DISCIPLINE
+      if (icon === 6) {
+        if (state.disciplineCallActive) {
+          state.discipline = Math.min(
+            CONFIG.DISCIPLINE_MAX,
+            state.discipline + CONFIG.DISCIPLINE_STEP
+          );
+          state.disciplineCallActive = false;
+          state.disciplineCallMin = 0;
+          saveState();
+          Sound.scold();
+          startAction("SCOLD", 5);
+        } else {
+          // Bấm khi thú không đòi hư -> vô tác dụng
+          Sound.reject();
+          startAction("REJECT", 4);
+        }
+      }
     }
 
     function handleButtonC() {
@@ -1788,7 +2175,19 @@
         return;
       }
 
-      if (state.screen === "CLOCK_VIEW" || state.screen === "FEED_MENU" || state.screen === "STATUS") {
+      if (state.screen === "GAME") {
+        runtime.game = null;
+        state.screen = "MAIN";
+        Sound.cancel();
+        drawScreen();
+        return;
+      }
+
+      if (
+        state.screen === "CLOCK_VIEW" ||
+        state.screen === "FEED_MENU" ||
+        state.screen === "STATUS"
+      ) {
         state.screen = "MAIN";
         Sound.cancel();
         drawScreen();
@@ -1806,7 +2205,9 @@
       if (state.stage === "egg") {
         Sound.happy();
         startAction("POKE_EGG", 4);
-      } else if (state.hunger === 0 || state.happy === 0) {
+      } else if (state.isSleeping) {
+        Sound.beep();
+      } else if (state.isSick || state.hunger === 0 || state.happy === 0 || state.disciplineCallActive) {
         Sound.reject();
         startAction("REJECT", 4);
       } else {
@@ -1816,7 +2217,7 @@
     }
 
     /* =====================================================================
-       VÒNG LẶP CHÍNH (500ms/TICK + WALL-CLOCK DELTA CHỐNG PAUSE TAB)
+       VÒNG LẶP CHÍNH
        ===================================================================== */
     function processElapsedRealTime() {
       const now = Date.now();
@@ -1825,7 +2226,6 @@
 
       if (state.screen === "CLOCK_SET" || state.paused) return;
 
-      // Nếu tab bị ẩn lâu (>10s), chỉ tính bù tốc độ thực x1 để tránh chết oan khi bật x60
       const effectiveSpeed = dtSec > 10 ? 1 : CONFIG.SPEEDS[state.speedIndex];
       state.clockSecondAcc += dtSec * effectiveSpeed;
 
@@ -1844,6 +2244,28 @@
 
       if (runtime.toastTicks > 0) runtime.toastTicks--;
 
+      // Xử lý tiến trình mini-game đoán hướng
+      if (state.screen === "GAME" && runtime.game) {
+        const g = runtime.game;
+        if (g.phase === "REVEAL" || g.phase === "SUMMARY") {
+          g.ticks--;
+          if (g.ticks <= 0) {
+            if (g.phase === "REVEAL") {
+              if (g.round >= CONFIG.GAME_ROUNDS) {
+                g.phase = "SUMMARY";
+                g.ticks = 4;
+              } else {
+                g.round++;
+                g.phase = "WAIT_INPUT";
+              }
+            } else {
+              finishGuessGame();
+              return;
+            }
+          }
+        }
+      }
+
       // Xử lý tiến trình animation
       if (runtime.action) {
         const act = runtime.action;
@@ -1853,6 +2275,7 @@
         }
         if (act.step >= act.maxSteps) {
           const finishedType = act.type;
+          const payload = act.payload || {};
           runtime.action = null;
           if (finishedType === "EATING") {
             Sound.happy();
@@ -1861,14 +2284,25 @@
           }
           if (finishedType === "FLUSHING") {
             state.poopCount = 0;
+            state.poopSickTimerMin = 0;
             saveState();
             Sound.happy();
             startAction("HAPPY", 4);
             return;
           }
+          if (finishedType === "MEDICINE" && payload.cured) {
+            Sound.happy();
+            startAction("HAPPY", 4);
+            return;
+          }
         }
-      } else if (state.screen === "MAIN" && state.stage !== "egg" && !state.paused) {
-        // Babytchi tự đi qua lại (chừa chỗ bên phải nếu có phân)
+      } else if (
+        state.screen === "MAIN" &&
+        state.stage !== "egg" &&
+        !state.isSleeping &&
+        !state.isSick &&
+        !state.paused
+      ) {
         if (runtime.animFrame % 2 === 0) {
           const maxX = state.poopCount > 0 ? 8 : 20;
           const minX = 2;
@@ -1886,7 +2320,6 @@
         }
       }
 
-      // Auto-save định kỳ mỗi ~10 giây
       runtime.saveCounter++;
       if (runtime.saveCounter >= 20) {
         runtime.saveCounter = 0;
@@ -2010,10 +2443,12 @@
       const keepTheme = state.themeIndex;
       const keepSound = state.soundEnabled;
       localStorage.removeItem(CONFIG.STORAGE_KEY);
+      localStorage.removeItem(CONFIG.LEGACY_STORAGE_KEY);
       state = createInitialState();
       state.themeIndex = keepTheme;
       state.soundEnabled = keepSound;
       runtime.action = null;
+      runtime.game = null;
       runtime.toastTicks = 0;
       Sound.cancel();
       applyThemeUI();
@@ -2021,24 +2456,58 @@
       drawScreen();
     });
 
-    // Nút Debug Bước 2
-    document.getElementById("btnSkip1").addEventListener("click", () => {
-      if (state.screen === "CLOCK_SET") return;
-      simulateMinutes(1, false);
-      drawScreen();
-    });
-
+    // Nút Debug Bước 3
     document.getElementById("btnSkip5").addEventListener("click", () => {
       if (state.screen === "CLOCK_SET") return;
       simulateMinutes(5, false);
       drawScreen();
     });
 
+    document.getElementById("btnSkip15").addEventListener("click", () => {
+      if (state.screen === "CLOCK_SET") return;
+      simulateMinutes(15, false);
+      drawScreen();
+    });
+
+    document.getElementById("btnToggleDayNight").addEventListener("click", () => {
+      if (state.screen === "CLOCK_SET") return;
+      if (isSleepHour(state.clockHour)) {
+        state.clockHour = CONFIG.SLEEP_END_HOUR + 1; // 09:00 sáng
+      } else {
+        state.clockHour = CONFIG.SLEEP_START_HOUR; // 21:00 tối
+      }
+      state.clockMinute = 0;
+      syncSleepState(false);
+      saveState();
+      drawScreen();
+    });
+
+    document.getElementById("btnTriggerDisc").addEventListener("click", () => {
+      if (state.stage === "egg" || state.isSleeping || state.isSick) return;
+      if (state.hunger < 1) state.hunger = 1;
+      if (state.happy < 1) state.happy = 1;
+      if (state.discipline >= CONFIG.DISCIPLINE_MAX) state.discipline = 75;
+      triggerDisciplineCall(false);
+      saveState();
+      drawScreen();
+    });
+
+    document.getElementById("btnTriggerSick").addEventListener("click", () => {
+      if (state.stage === "egg" || state.isSleeping) return;
+      triggerSickness(false);
+      saveState();
+      drawScreen();
+    });
+
     document.getElementById("btnAddPoop").addEventListener("click", () => {
-      if (state.stage === "egg") return;
+      if (state.stage === "egg" || state.isSleeping) return;
       if (state.poopCount < CONFIG.MAX_POOPS) {
         state.poopCount++;
-        Sound.beep();
+        if (state.poopCount >= CONFIG.POOP_SICK_THRESHOLD) {
+          triggerSickness(false);
+        } else {
+          Sound.beep();
+        }
         saveState();
         drawScreen();
       }
@@ -2068,7 +2537,6 @@
       saveMsg.textContent = "Đã tạo mã save hiện tại.";
       saveModal.classList.add("open");
     });
-
     document.getElementById("btnCloseSave").addEventListener("click", () => {
       saveModal.classList.remove("open");
     });
@@ -2090,8 +2558,10 @@
     document.getElementById("btnImportSave").addEventListener("click", () => {
       try {
         const imported = decodeSave(saveBox.value);
-        if (!imported || imported.version !== 2) throw new Error("invalid");
-        state = Object.assign(createInitialState(), imported);
+        if (!imported || (imported.version !== 3 && imported.version !== 2)) {
+          throw new Error("invalid");
+        }
+        state = Object.assign(createInitialState(), imported, { version: 3 });
         state.lastRealTs = Date.now();
         Sound.setEnabled(state.soundEnabled);
         applyThemeUI();
