@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Tamagotchi Gen 1 (1996)</title>
   <style>
     :root {
@@ -82,7 +82,7 @@
     .app {
       max-width: 400px;
       margin: 0 auto;
-      padding: 14px 14px 28px;
+      padding: 14px 14px calc(108px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -122,12 +122,11 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 26px 24px 28px;
+      padding: 26px 20px 26px;
       overflow: hidden;
       transition: background 0.25s ease, border-color 0.25s ease;
     }
 
-    /* Bo mạch ẩn cho bản Clear Smoke */
     .smoke-circuit {
       position: absolute;
       inset: 0;
@@ -149,13 +148,13 @@
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.2);
     }
 
-    /* === KHUNG MÀN HÌNH LCD === */
+    /* === KHUNG MÀN HÌNH LCD (FIX LẸM GÓC: WIDTH 88%) === */
     .lcd-bezel {
       position: relative;
       z-index: 2;
-      width: 100%;
-      padding: 10px 10px 11px;
-      border-radius: 18px;
+      width: 88%;
+      padding: 9px 9px 10px;
+      border-radius: 16px;
       background: var(--bezel-bg);
       border: 2px solid var(--bezel-border);
       box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.45), 0 2px 0 rgba(255, 255, 255, 0.22);
@@ -165,7 +164,6 @@
       position: relative;
       border-radius: 10px;
       background-color: var(--lcd-bg);
-      /* Họa tiết giấy in chìm retro dưới lớp LCD */
       background-image:
         linear-gradient(45deg, var(--lcd-pattern) 25%, transparent 25%, transparent 75%, var(--lcd-pattern) 75%),
         linear-gradient(45deg, var(--lcd-pattern) 25%, transparent 25%, transparent 75%, var(--lcd-pattern) 75%);
@@ -173,14 +171,13 @@
       background-position: 0 0, 7px 7px;
       border: 2px solid rgba(0, 0, 0, 0.35);
       box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.15);
-      padding: 6px 8px;
+      padding: 5px 7px;
       display: flex;
       flex-direction: column;
       gap: 4px;
       overflow: hidden;
     }
 
-    /* Chế độ tối màn hình khi tắt đèn đi ngủ */
     .lcd-glass.lights-off {
       filter: brightness(0.42) contrast(1.08);
     }
@@ -190,23 +187,22 @@
       grid-template-columns: repeat(4, 1fr);
       align-items: center;
       justify-items: center;
-      height: 22px;
+      height: 20px;
     }
 
     .lcd-icon {
-      width: 22px;
-      height: 20px;
+      width: 20px;
+      height: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
       opacity: 0.13;
       transition: opacity 0.08s steps(2);
-      position: relative;
     }
 
     .lcd-icon svg {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       fill: var(--lcd-ink);
       shape-rendering: crispEdges;
     }
@@ -244,11 +240,11 @@
     .buttons-row {
       position: relative;
       z-index: 2;
-      width: 82%;
+      width: 80%;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     .hw-btn-group {
@@ -263,8 +259,8 @@
     }
 
     .hw-btn {
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       border: 2px solid var(--btn-ring);
       background: var(--btn-bg);
@@ -272,7 +268,6 @@
       cursor: pointer;
       outline: none;
       transition: transform 0.06s ease, box-shadow 0.06s ease;
-      position: relative;
     }
 
     .hw-btn:active,
@@ -302,7 +297,7 @@
       color: var(--text-main);
       border: 1px solid var(--panel-border);
       border-radius: 10px;
-      padding: 9px 8px;
+      padding: 9px 6px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -310,9 +305,7 @@
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .ui-btn:active {
-      transform: scale(0.97);
-    }
+    .ui-btn:active { transform: scale(0.97); }
 
     .ui-btn.on {
       border-color: #6ea8fe;
@@ -353,9 +346,7 @@
       gap: 4px 10px;
     }
 
-    .debug-item span {
-      color: var(--text-dim);
-    }
+    .debug-item span { color: var(--text-dim); }
 
     .debug-actions {
       margin-top: 8px;
@@ -377,11 +368,9 @@
       cursor: pointer;
     }
 
-    .mini-btn:active {
-      transform: scale(0.96);
-    }
+    .mini-btn:active { transform: scale(0.96); }
 
-    /* === MODAL ARCHIVE (SỔ SƯU TẬP 6 ADULT) === */
+    /* === MODAL ARCHIVE & SAVE === */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -393,9 +382,7 @@
       z-index: 50;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-card {
       width: min(360px, 100%);
@@ -412,10 +399,7 @@
       margin-bottom: 10px;
     }
 
-    .modal-head h3 {
-      margin: 0;
-      font-size: 14px;
-    }
+    .modal-head h3 { margin: 0; font-size: 14px; }
 
     .archive-grid {
       display: grid;
@@ -447,11 +431,41 @@
       font-weight: 800;
     }
 
+    .save-textarea {
+      width: 100%;
+      height: 96px;
+      background: #0f1218;
+      color: #c8d3e6;
+      border: 1px solid #303847;
+      border-radius: 8px;
+      padding: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      resize: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .save-row {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .save-row .ui-btn { flex: 1; }
+
+    .save-msg {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #9ec5fe;
+      min-height: 15px;
+    }
+
     .hint-line {
       font-size: 11px;
       color: var(--text-dim);
       text-align: center;
-      line-height: 1.45;
+      line-height: 1.5;
     }
   </style>
 </head>
@@ -461,7 +475,6 @@
       <div class="keychain-loop"></div>
 
       <div class="egg-shell">
-        <!-- Họa tiết bo mạch + pin CR2032 ẩn cho bản Clear Smoke -->
         <svg class="smoke-circuit" viewBox="0 0 320 380" fill="none" aria-hidden="true">
           <circle cx="242" cy="72" r="28" fill="rgba(220,230,242,0.14)" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
           <circle cx="242" cy="72" r="19" stroke="rgba(255,255,255,0.16)" stroke-dasharray="4 3"/>
@@ -482,24 +495,19 @@
             <!-- Hàng trên: 0 Feed, 1 Light, 2 Game, 3 Medicine -->
             <div class="icon-row" id="topIcons">
               <div class="lcd-icon" data-icon="0" title="Feed">
-                <!-- Dao & Nĩa pixel -->
                 <svg viewBox="0 0 16 16"><path d="M3 2h1v4h1V2h1v4h1V2h1v5H6v7H5V7H3V2zm8 0h2v12h-1V9h-1V2z"/></svg>
               </div>
               <div class="lcd-icon" data-icon="1" title="Light">
-                <!-- Bóng đèn pixel -->
                 <svg viewBox="0 0 16 16"><path d="M6 2h4v1h1v1h1v4h-1v1h-1v2H6V9H5V8H4V4h1V3h1V2zm1 2H6v3h1v2h2V7h1V4H7zm-1 8h4v1H6v-1zm1 2h2v1H7v-1z"/></svg>
               </div>
               <div class="lcd-icon" data-icon="2" title="Game">
-                <!-- Gậy & Bóng / Chơi game -->
                 <svg viewBox="0 0 16 16"><path d="M10 2h3v3h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v1H5v1H3v-2h1v-1h1V9h1V8h1V7h1V6h1V5h1V2zM3 3h3v3H3V3z"/></svg>
               </div>
               <div class="lcd-icon" data-icon="3" title="Medicine">
-                <!-- Ống tiêm pixel -->
                 <svg viewBox="0 0 16 16"><path d="M11 2h3v1h-1v1h1v1h-1l-5 5-1 1-2 1-2 2-1-1 2-2 1-2 1-1 5-5V2zm-1 3L6 9l1 1 4-4-1-1z"/></svg>
               </div>
             </div>
 
-            <!-- Canvas 32x16 Dot-Matrix -->
             <div class="lcd-canvas-wrap">
               <canvas id="lcdCanvas" width="256" height="128"></canvas>
             </div>
@@ -507,19 +515,15 @@
             <!-- Hàng dưới: 4 Toilet, 5 Status, 6 Discipline, 7 Attention -->
             <div class="icon-row" id="bottomIcons">
               <div class="lcd-icon" data-icon="4" title="Toilet">
-                <!-- Vịt/Bồn vệ sinh pixel -->
                 <svg viewBox="0 0 16 16"><path d="M5 3h3v2h2v2h3v3h-1v2H4v-2H3V8h2V3zm1 2v1h1V5H6zm-1 4v2h6V9H5z"/></svg>
               </div>
               <div class="lcd-icon" data-icon="5" title="Status">
-                <!-- Cân / Biểu đồ chỉ số -->
                 <svg viewBox="0 0 16 16"><path d="M3 3h10v10H3V3zm2 2v6h6V5H5zm2 1h2v1H8v3H7V6z"/></svg>
               </div>
               <div class="lcd-icon" data-icon="6" title="Discipline">
-                <!-- Mặt nói / Kỷ luật -->
                 <svg viewBox="0 0 16 16"><path d="M3 4h4v1h1v5H7v1H3V4zm1 2v2h1V6H4zm5 0h2v1H9V6zm0 2h3v1H9V8zm0 2h2v1H9v-1z"/></svg>
               </div>
               <div class="lcd-icon" data-icon="7" title="Attention">
-                <!-- Icon Attention (chỉ sáng khi thú gọi) -->
                 <svg viewBox="0 0 16 16"><path d="M7 2h2v8H7V2zm0 10h2v2H7v-2z"/></svg>
               </div>
             </div>
@@ -557,29 +561,32 @@
     <!-- BẢNG DEBUG -->
     <div class="debug-panel">
       <div class="debug-header">
-        <span>DEBUG MONITOR (STEP 1)</span>
+        <span>DEBUG MONITOR (STEP 2)</span>
         <span id="dbgState">CLOCK_SET</span>
       </div>
       <div class="debug-grid">
         <div class="debug-item"><span>Clock:</span> <strong id="dbgClock">--:--</strong></div>
         <div class="debug-item"><span>Stage:</span> <strong id="dbgStage">EGG</strong></div>
-        <div class="debug-item"><span>Care Mistake:</span> <strong id="dbgCM">0</strong></div>
-        <div class="debug-item"><span>Disc Mistake:</span> <strong id="dbgDM">0</strong></div>
-        <div class="debug-item"><span>Discipline:</span> <strong id="dbgDisc">0%</strong></div>
-        <div class="debug-item"><span>Selected Icon:</span> <strong id="dbgIcon">NONE</strong></div>
+        <div class="debug-item"><span>Age/Wt:</span> <strong id="dbgAgeWt">0y / 0lb</strong></div>
+        <div class="debug-item"><span>Hng/Hap:</span> <strong id="dbgStats">0/4 · 0/4</strong></div>
+        <div class="debug-item"><span>Poop:</span> <strong id="dbgPoop">0</strong></div>
+        <div class="debug-item"><span>Next:</span> <strong id="dbgNext">5m</strong></div>
+        <div class="debug-item"><span>Care M:</span> <strong id="dbgCM">0</strong></div>
+        <div class="debug-item"><span>Disc M:</span> <strong id="dbgDM">0 (0%)</strong></div>
       </div>
       <div class="debug-actions">
-        <button class="mini-btn" id="btnTestAttn">Test Attention Call</button>
-        <button class="mini-btn" id="btnTestLight">Test Tắt Đèn</button>
-        <button class="mini-btn" id="btnTestEvolveSfx">Test Nhạc Tiến Hóa</button>
+        <button class="mini-btn" id="btnSkip1">+1 Phút</button>
+        <button class="mini-btn" id="btnSkip5">+5 Phút</button>
+        <button class="mini-btn" id="btnAddPoop">Thả 1 phân</button>
+        <button class="mini-btn" id="btnSaveModal">Save / Load</button>
       </div>
     </div>
 
     <div class="hint-line">
-      <strong>A</strong>: Tăng số / Chuyển icon &nbsp;·&nbsp;
-      <strong>B</strong>: Xác nhận / Xem đồng hồ &nbsp;·&nbsp;
+      <strong>A</strong>: Chuyển icon / Đổi mục &nbsp;·&nbsp;
+      <strong>B</strong>: Xác nhận / Xem giờ &nbsp;·&nbsp;
       <strong>C</strong>: Hủy / Chọc thú<br/>
-      (Phím tắt PC: <strong>A</strong> / <strong>S</strong> / <strong>D</strong> tương ứng 3 nút)
+      (Phím tắt PC: <strong>A</strong> / <strong>S</strong> / <strong>D</strong>)
     </div>
   </div>
 
@@ -594,6 +601,22 @@
     </div>
   </div>
 
+  <!-- MODAL SAVE / LOAD -->
+  <div class="modal-backdrop" id="saveModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Sao lưu & Khôi phục Save</h3>
+        <button class="mini-btn" id="btnCloseSave">Đóng</button>
+      </div>
+      <textarea class="save-textarea" id="saveStringBox" placeholder="Mã save sẽ hiện ở đây..."></textarea>
+      <div class="save-row">
+        <button class="ui-btn on" id="btnCopySave">Copy mã</button>
+        <button class="ui-btn warn" id="btnImportSave">Nạp mã này</button>
+      </div>
+      <div class="save-msg" id="saveMsg"></div>
+    </div>
+  </div>
+
   <script>
     /* =====================================================================
        CONFIG — TOÀN BỘ THÔNG SỐ & NGƯỠNG GAME (CHỐT 1A-2A-3OK-4A-5A)
@@ -601,24 +624,24 @@
     const CONFIG = {
       LCD_WIDTH: 32,
       LCD_HEIGHT: 16,
-      PIXEL_SCALE: 8, // 32*8 = 256px, 16*8 = 128px
+      PIXEL_SCALE: 8,
 
-      STORAGE_KEY: "tama96_save_v1",
+      STORAGE_KEY: "tama96_save_v2",
       ARCHIVE_KEY: "tama96_archive_v1",
 
       // Mốc thời gian vòng đời (tính theo phút thực, 1A)
       STAGE_DURATION_MIN: {
         egg: 5,
         baby: 65,
-        child: 48 * 60, // Marutchi -> Teen sau 48h
-        teen: 72 * 60,  // Teen -> Adult sau 72h
+        child: 48 * 60,
+        teen: 72 * 60,
       },
       AGE_YEAR_MIN: 24 * 60, // 1 tuổi = 24 giờ thực
 
-      // Giờ ngủ & thức chung (2A)
-      SLEEP_START_HOUR: 21, // 21:00 đi ngủ
-      SLEEP_END_HOUR: 8,    // 08:00 thức dậy
-      LIGHT_OFF_GRACE_MIN: 15, // Quá 15p chưa tắt đèn = +1 Care Mistake
+      // Giờ ngủ & thức chung (2A — kích hoạt đầy đủ ở Bước 3)
+      SLEEP_START_HOUR: 21,
+      SLEEP_END_HOUR: 8,
+      LIGHT_OFF_GRACE_MIN: 15,
 
       // Chỉ số & Cân nặng (4A)
       MAX_HEARTS: 4,
@@ -629,6 +652,8 @@
         teen: 20,
         adult: 30,
       },
+      START_BABY_HUNGER: 2,
+      START_BABY_HAPPY: 2,
       MEAL_HUNGER: 1,
       MEAL_WEIGHT: 1,
       SNACK_HAPPY: 1,
@@ -637,26 +662,30 @@
       GAME_ROUNDS: 5,
       GAME_WIN_THRESHOLD: 3,
 
-      // Tốc độ tụt tim & đi ị (phút) - sẽ dùng ở Bước 2 & 3
+      // Tốc độ tụt tim & đi ị (phút)
       DECAY_MIN: {
         baby:  { hunger: 12, happy: 15, poop: 15 },
         child: { hunger: 45, happy: 50, poop: 75 },
         teen:  { hunger: 55, happy: 60, poop: 90 },
         adult: { hunger: 60, happy: 65, poop: 120 },
       },
+      MAX_POOPS: 4,
 
-      // Attention, Discipline, Bệnh & Chết (4A)
+      // Attention, Discipline, Bệnh & Chết (4A — nối đầy đủ ở Bước 3)
       ATTENTION_TIMEOUT_MIN: 15,
       DISCIPLINE_STEP: 25,
       DISCIPLINE_MAX: 100,
       POOP_SICK_THRESHOLD: 4,
       MEDICINE_DOSES: 2,
-      SICK_DEATH_MIN: 6 * 60,     // Bệnh quá 6h không chữa -> chết
-      NEGLECT_DEATH_MIN: 12 * 60, // 0 tim đói hoặc vui liên tục quá 12h -> chết
+      SICK_DEATH_MIN: 6 * 60,
+      NEGLECT_DEATH_MIN: 12 * 60,
 
-      // Tiến hóa (3ok)
+      // Catch-up giới hạn tối đa 30 ngày để tránh treo trình duyệt
+      MAX_OFFLINE_CATCHUP_MIN: 30 * 24 * 60,
+
+      // Tiến hóa (3ok — nối đầy đủ ở Bước 4)
       EVOLUTION: {
-        childToTamatchiMaxCM: 1, // 0-1 CM -> Tamatchi, >=2 -> Kuchitamatchi
+        childToTamatchiMaxCM: 1,
         adultRulesFromTamatchi: [
           { id: "mametchi",    maxCM: 1, minDisc: 100, requireTeenDiscAboveZero: true },
           { id: "ginjirotchi", maxCM: 2, minDisc: 75,  requireTeenDiscAboveZero: false },
@@ -672,7 +701,6 @@
         ],
       },
 
-      // Tuổi thọ Adult (theo tuổi/ngày)
       LIFESPAN_YEARS: {
         mametchi:    [21, 22],
         ginjirotchi: [17, 19],
@@ -702,7 +730,7 @@
     const ICON_NAMES = ["FEED", "LIGHT", "GAME", "MED", "TOILET", "STATUS", "DISC", "ATTN"];
 
     /* =====================================================================
-       WEB AUDIO ENGINE — GIẢ LẬP LOA PIEZO 1996 (SQUARE WAVE)
+       WEB AUDIO ENGINE — LOA PIEZO 1996
        ===================================================================== */
     const Sound = (() => {
       let ctx = null;
@@ -713,16 +741,13 @@
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (AudioCtx) ctx = new AudioCtx();
         }
-        if (ctx && ctx.state === "suspended") {
-          ctx.resume();
-        }
+        if (ctx && ctx.state === "suspended") ctx.resume();
       }
 
-      function tone(freq, durationMs, delayMs = 0, volume = 0.08) {
+      function tone(freq, durationMs, delayMs = 0, volume = 0.075) {
         if (!enabled) return;
         unlock();
         if (!ctx) return;
-
         const now = ctx.currentTime + delayMs / 1000;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -743,34 +768,38 @@
       return {
         unlock,
         isEnabled: () => enabled,
+        setEnabled(val) { enabled = !!val; },
         toggle() {
           enabled = !enabled;
           if (enabled) this.beep();
           return enabled;
         },
-        beep:    () => tone(2400, 45),
-        confirm: () => { tone(2100, 40, 0); tone(2800, 60, 45); },
-        cancel:  () => tone(1500, 55),
-        reject:  () => { tone(1200, 70, 0); tone(900, 90, 80); },
+        beep:    () => tone(2400, 42),
+        confirm: () => { tone(2100, 38, 0); tone(2800, 58, 42); },
+        cancel:  () => tone(1500, 52),
+        reject:  () => { tone(1200, 65, 0); tone(900, 85, 75); },
+        bite:    () => tone(1850, 35),
+        flush:   () => { tone(1200, 45, 0); tone(1600, 45, 55); tone(2100, 55, 110); },
         call:    () => { tone(2600, 70, 0); tone(2600, 70, 120); },
-        happy:   () => { tone(1960, 65, 0); tone(2470, 65, 75); tone(2940, 110, 150); },
-        evolve:  () => {
+        happy:   () => { tone(1960, 60, 0); tone(2470, 60, 70); tone(2940, 100, 140); },
+        hatch:   () => {
+          tone(1568, 65, 0);
+          tone(1976, 65, 75);
+          tone(2349, 65, 150);
+          tone(3136, 150, 225);
+        },
+        evolve: () => {
           tone(1568, 70, 0);
           tone(1976, 70, 80);
           tone(2349, 70, 160);
           tone(2637, 70, 240);
           tone(3136, 170, 320);
         },
-        dead: () => {
-          tone(1760, 180, 0);
-          tone(1480, 180, 210);
-          tone(1175, 320, 420);
-        },
       };
     })();
 
     /* =====================================================================
-       PIXEL FONT 3x5 & SPRITES CƠ BẢN (BƯỚC 1)
+       PIXEL FONT 3x5 & SPRITES (BƯỚC 2)
        ===================================================================== */
     const FONT_3x5 = {
       "0": ["111","101","101","101","111"],
@@ -786,7 +815,11 @@
       ":": ["0","1","0","1","0"],
       " ": ["00","00","00","00","00"],
       "-": ["000","000","111","000","000"],
+      "+": ["000","010","111","010","000"],
       "!": ["1","1","1","0","1"],
+      ">": ["100","010","001","010","100"],
+      "/": ["001","001","010","100","100"],
+      ".": ["0","0","0","0","1"],
       "A": ["010","101","111","101","101"],
       "B": ["110","101","110","101","110"],
       "C": ["111","100","100","100","111"],
@@ -796,12 +829,14 @@
       "G": ["111","100","101","101","111"],
       "H": ["101","101","111","101","101"],
       "I": ["111","010","010","010","111"],
+      "J": ["001","001","001","101","010"],
       "K": ["101","101","110","101","101"],
       "L": ["100","100","100","100","111"],
       "M": ["101","111","101","101","101"],
       "N": ["110","101","101","101","101"],
       "O": ["111","101","101","101","111"],
       "P": ["111","101","111","100","100"],
+      "Q": ["111","101","101","111","001"],
       "R": ["110","101","110","101","101"],
       "S": ["111","100","111","001","111"],
       "T": ["111","010","010","010","010"],
@@ -814,94 +849,433 @@
     };
 
     const SPRITES = {
+      // Quả trứng thuôn nhọn đỉnh (10x13) — đã fix tròn
       egg: [
-        // Frame 0: Trứng đứng thẳng
         [
-          "....1111....",
-          "..11000011..",
-          ".1000110001.",
-          ".1001001001.",
-          "100000000001",
-          "101100001101",
-          "100011110001",
-          "100000000001",
-          ".1001111001.",
-          ".1000000001.",
-          "..11000011..",
-          "....1111....",
+          "...1111...",
+          "..100001..",
+          ".10011001.",
+          ".10000001.",
+          "1001001001",
+          "1010110101",
+          "1000000001",
+          "1011001101",
+          "1000110001",
+          "1000000001",
+          ".10111101.",
+          ".11000011.",
+          "...1111...",
         ],
-        // Frame 1: Trứng lắc nhẹ & hơi nhún
         [
-          "............",
-          "...111111...",
-          "..10000001..",
-          ".1001100001.",
-          "100100100001",
-          "100000001101",
-          "101111000001",
-          "100000110001",
-          ".1000000001.",
-          ".1011110001.",
-          "..11000011..",
-          "....1111....",
+          "..........",
+          "...1111...",
+          "..100001..",
+          ".10011001.",
+          "1000000001",
+          "1010110101",
+          "1001001001",
+          "1000000001",
+          "1001111001",
+          "1010000101",
+          ".10000001.",
+          ".11000011.",
+          "...1111...",
         ],
+      ],
+      eggCrack: [
+        "...1111...",
+        "..100001..",
+        ".10101001.",
+        "..........",
+        "1010101010",
+        "1000000001",
+        "1010110101",
+        "1000000001",
+        "1001111001",
+        ".10000001.",
+        "..111111..",
+      ],
+      // Babytchi (10x8) — 2 frame chuẩn Gen 1
+      babytchi: [
+        [
+          "...1111...",
+          ".11111111.",
+          "1110110111",
+          "1111111111",
+          "1111001111",
+          "1111111111",
+          ".11111111.",
+          "..11..11..",
+        ],
+        [
+          "..........",
+          "..111111..",
+          "1110110111",
+          "1111111111",
+          "1111111111",
+          "1110000111",
+          ".11111111.",
+          ".11....11.",
+        ],
+      ],
+      babytchiEat: [
+        "...1111...",
+        ".11111111.",
+        "1110110111",
+        "1111111111",
+        "1100001111",
+        "1100001111",
+        ".11111111.",
+        "..11..11..",
+      ],
+      // Cơm nắm (Meal) 3 nhịp cắn (7x6)
+      meal: [
+        [
+          "...1...",
+          "..101..",
+          ".10001.",
+          "1000001",
+          "1011101",
+          "1111111",
+        ],
+        [
+          ".......",
+          "...11..",
+          "..1001.",
+          ".100001",
+          ".111101",
+          ".111111",
+        ],
+        [
+          ".......",
+          ".......",
+          ".......",
+          "...111.",
+          "..11101",
+          "..11111",
+        ],
+      ],
+      // Kẹo (Snack) 3 nhịp cắn (7x5)
+      snack: [
+        [
+          "1.111.1",
+          "1110111",
+          "1101011",
+          "1110111",
+          "1.111.1",
+        ],
+        [
+          "....1.1",
+          "...1111",
+          "...1011",
+          "...1111",
+          "....1.1",
+        ],
+        [
+          "......1",
+          ".....11",
+          ".....11",
+          ".....11",
+          "......1",
+        ],
+      ],
+      // Phân 2 frame (6x6)
+      poop: [
+        [
+          "..1...",
+          "...1..",
+          "..11..",
+          ".1111.",
+          "111111",
+          ".1111.",
+        ],
+        [
+          "...1..",
+          "..1...",
+          "..11..",
+          ".1111.",
+          "111111",
+          ".1111.",
+        ],
+      ],
+      // Tim đầy & rỗng (7x6)
+      heartFull: [
+        ".11.11.",
+        "1111111",
+        "1111111",
+        ".11111.",
+        "..111..",
+        "...1...",
+      ],
+      heartEmpty: [
+        ".11.11.",
+        "1001001",
+        "1000001",
+        ".10001.",
+        "..101..",
+        "...1...",
+      ],
+      // Icon nhỏ cho màn Status
+      iconCake: [
+        "..1..",
+        ".111.",
+        "10101",
+        "11111",
+        "11111",
+      ],
+      iconScale: [
+        ".111.",
+        "10101",
+        "11111",
+        "10001",
+        "11111",
       ],
       sparkle: [
         ".1.",
         "101",
         ".1.",
       ],
+      note: [
+        "..11",
+        "..1.",
+        "111.",
+        "111.",
+      ],
+      sweat: [
+        ".1.",
+        "101",
+        "111",
+      ],
     };
 
     /* =====================================================================
-       TRẠNG THÁI GAME (BƯỚC 1 — KHUNG NỀN SẴN CHO BƯỚC 2-4)
+       STATE & PERSISTENCE (LOCALSTORAGE + CATCH-UP)
        ===================================================================== */
     function createInitialState() {
       const now = new Date();
       return {
-        screen: "CLOCK_SET", // CLOCK_SET | MAIN | CLOCK_VIEW
-        clockSetField: "hour", // hour | minute
+        version: 2,
+        screen: "CLOCK_SET", // CLOCK_SET | MAIN | CLOCK_VIEW | FEED_MENU | STATUS
+        clockSetField: "hour",
         clockHour: now.getHours(),
         clockMinute: now.getMinutes(),
         clockSecondAcc: 0,
 
-        stage: "egg",
-        selectedIcon: -1, // -1 là không chọn, 0..6 là 7 icon tương tác
-        attentionActive: false,
+        stage: "egg", // egg | baby (child/teen/adult ở Bước 4)
+        species: "egg",
+        age: 0,
+        weight: 0,
+        hunger: 0,
+        happy: 0,
+        discipline: 0,
+        poopCount: 0,
+
+        careMistakes: 0,
+        disciplineMistakes: 0,
+        disciplineAtTeen: null,
+
+        // Đồng hồ nội bộ tính theo phút
+        stageAgeMin: 0,
+        totalAgeMin: 0,
+        hungerTimerMin: 0,
+        happyTimerMin: 0,
+        poopTimerMin: 0,
+
+        // UI & Điều khiển
+        selectedIcon: -1,
+        feedOption: 0, // 0 = MEAL, 1 = SNACK
+        statusPage: 0, // 0..4: Age, Weight, Disc, Hunger, Happy
         lightsOff: false,
         paused: false,
         speedIndex: 0,
         themeIndex: 0,
+        soundEnabled: true,
 
-        careMistakes: 0,
-        disciplineMistakes: 0,
-        discipline: 0,
-
-        animFrame: 0,
-        pokeTicks: 0,
-        toastText: "",
-        toastTicks: 0,
+        // Vị trí thú & Animation
+        petX: 11,
+        petDir: 1, // 1 = phải, -1 = trái
+        lastRealTs: Date.now(),
       };
     }
 
     let state = createInitialState();
 
+    // Runtime animation (không cần lưu localStorage)
+    const runtime = {
+      animFrame: 0,
+      action: null, // null | { type, step, maxSteps, payload }
+      toastText: "",
+      toastTicks: 0,
+      lastLoopTs: Date.now(),
+      saveCounter: 0,
+    };
+
+    function saveState() {
+      try {
+        state.lastRealTs = Date.now();
+        localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Bỏ qua nếu private mode chặn storage
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || parsed.version !== 2) return false;
+
+        state = Object.assign(createInitialState(), parsed);
+        Sound.setEnabled(state.soundEnabled);
+        applyThemeUI();
+        applyToolbarUI();
+
+        // Tính bù thời gian thực (Offline Catch-up theo 5A)
+        if (state.screen !== "CLOCK_SET" && !state.paused && state.lastRealTs) {
+          const elapsedMs = Math.max(0, Date.now() - state.lastRealTs);
+          const elapsedMin = Math.min(
+            CONFIG.MAX_OFFLINE_CATCHUP_MIN,
+            Math.floor(elapsedMs / 60000)
+          );
+          if (elapsedMin > 0) {
+            simulateMinutes(elapsedMin, true);
+            const label = elapsedMin >= 60
+              ? `+${Math.floor(elapsedMin / 60)}H`
+              : `+${elapsedMin}M`;
+            showToast(label, 4);
+          }
+        }
+        state.lastRealTs = Date.now();
+        saveState();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
     /* =====================================================================
-       LCD DOT-MATRIX RENDERER (32x16 + PIXEL SHADOW + GHOST PIXELS)
+       ENGINE MÔ PHỎNG TỪNG PHÚT (BƯỚC 2)
+       ===================================================================== */
+    function advanceClockOneMinute() {
+      state.clockMinute++;
+      if (state.clockMinute >= 60) {
+        state.clockMinute = 0;
+        state.clockHour = (state.clockHour + 1) % 24;
+      }
+    }
+
+    function hatchEgg(silent = false) {
+      state.stage = "baby";
+      state.species = "babytchi";
+      state.stageAgeMin = 0;
+      state.totalAgeMin = 0;
+      state.age = 0;
+      state.weight = CONFIG.MIN_WEIGHT.baby;
+      state.hunger = CONFIG.START_BABY_HUNGER;
+      state.happy = CONFIG.START_BABY_HAPPY;
+      state.poopCount = 0;
+      state.hungerTimerMin = 0;
+      state.happyTimerMin = 0;
+      state.poopTimerMin = 0;
+      state.petX = 11;
+
+      if (!silent) {
+        state.screen = "MAIN";
+        state.selectedIcon = -1;
+        startAction("HATCHING", 6);
+        Sound.hatch();
+      }
+    }
+
+    function stepOneMinute(silent = false) {
+      advanceClockOneMinute();
+
+      if (state.stage === "egg") {
+        state.stageAgeMin++;
+        if (state.stageAgeMin >= CONFIG.STAGE_DURATION_MIN.egg) {
+          hatchEgg(silent);
+        }
+        return;
+      }
+
+      // Giai đoạn đã nở (Bước 2: Babytchi; Bước 4 nối tiếp Child/Teen/Adult)
+      state.stageAgeMin++;
+      state.totalAgeMin++;
+      state.age = Math.floor(state.totalAgeMin / CONFIG.AGE_YEAR_MIN);
+
+      const decay = CONFIG.DECAY_MIN[state.stage] || CONFIG.DECAY_MIN.baby;
+
+      // Tụt tim đói
+      state.hungerTimerMin++;
+      if (state.hungerTimerMin >= decay.hunger) {
+        state.hungerTimerMin = 0;
+        if (state.hunger > 0) {
+          state.hunger--;
+          if (state.hunger === 0 && !silent) Sound.call();
+        }
+      }
+
+      // Tụt tim vui
+      state.happyTimerMin++;
+      if (state.happyTimerMin >= decay.happy) {
+        state.happyTimerMin = 0;
+        if (state.happy > 0) {
+          state.happy--;
+          if (state.happy === 0 && !silent) Sound.call();
+        }
+      }
+
+      // Tự đi ị
+      state.poopTimerMin++;
+      if (state.poopTimerMin >= decay.poop) {
+        state.poopTimerMin = 0;
+        if (state.poopCount < CONFIG.MAX_POOPS) {
+          state.poopCount++;
+          if (!silent) Sound.beep();
+        }
+      }
+    }
+
+    function simulateMinutes(count, silent = false) {
+      for (let i = 0; i < count; i++) {
+        stepOneMinute(silent);
+      }
+      saveState();
+    }
+
+    function isAttentionNeeded() {
+      if (state.stage === "egg") return false;
+      return state.hunger === 0 || state.happy === 0;
+    }
+
+    /* =====================================================================
+       ANIMATION CONTROLLER
+       ===================================================================== */
+    function startAction(type, maxSteps, payload = {}) {
+      runtime.action = { type, step: 0, maxSteps, payload };
+      drawScreen();
+    }
+
+    function showToast(text, ticks = 4) {
+      runtime.toastText = text;
+      runtime.toastTicks = ticks;
+      drawScreen();
+    }
+
+    /* =====================================================================
+       LCD DOT-MATRIX RENDERER (32x16)
        ===================================================================== */
     const canvas = document.getElementById("lcdCanvas");
     const ctx = canvas.getContext("2d");
     const lcdGlass = document.getElementById("lcdGlass");
 
-    // Buffer 32x16 (0 hoặc 1)
     const fb = Array.from({ length: CONFIG.LCD_HEIGHT }, () =>
       new Uint8Array(CONFIG.LCD_WIDTH)
     );
 
     function clearFB() {
-      for (let y = 0; y < CONFIG.LCD_HEIGHT; y++) {
-        fb[y].fill(0);
-      }
+      for (let y = 0; y < CONFIG.LCD_HEIGHT; y++) fb[y].fill(0);
     }
 
     function setPx(x, y, val = 1) {
@@ -909,11 +1283,16 @@
       fb[y][x] = val ? 1 : 0;
     }
 
-    function drawSprite(sprite, ox, oy) {
-      for (let r = 0; r < sprite.length; r++) {
+    function drawSprite(sprite, ox, oy, flipX = false) {
+      const h = sprite.length;
+      const w = sprite[0].length;
+      for (let r = 0; r < h; r++) {
         const row = sprite[r];
-        for (let c = 0; c < row.length; c++) {
-          if (row[c] === "1") setPx(ox + c, oy + r, 1);
+        for (let c = 0; c < w; c++) {
+          if (row[c] === "1") {
+            const dx = flipX ? (w - 1 - c) : c;
+            setPx(ox + dx, oy + r, 1);
+          }
         }
       }
     }
@@ -948,6 +1327,23 @@
       drawText(text, Math.floor((CONFIG.LCD_WIDTH - w) / 2), y);
     }
 
+    function drawRectOutline(x, y, w, h) {
+      for (let i = 0; i < w; i++) {
+        setPx(x + i, y, 1);
+        setPx(x + i, y + h - 1, 1);
+      }
+      for (let j = 0; j < h; j++) {
+        setPx(x, y + j, 1);
+        setPx(x + w - 1, y + j, 1);
+      }
+    }
+
+    function drawRectFill(x, y, w, h) {
+      for (let j = 0; j < h; j++) {
+        for (let i = 0; i < w; i++) setPx(x + i, y + j, 1);
+      }
+    }
+
     function renderFBToCanvas() {
       const styles = getComputedStyle(document.body);
       const ink = styles.getPropertyValue("--lcd-ink").trim();
@@ -955,12 +1351,11 @@
       const ghost = styles.getPropertyValue("--lcd-ghost").trim();
 
       const S = CONFIG.PIXEL_SCALE;
-      const gap = 1; // Khe lưới dot-matrix mảnh
+      const gap = 1;
       const size = S - gap;
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // 1. Vẽ ghost pixels (điểm ảnh tắt mờ ~6%)
       ctx.fillStyle = ghost;
       for (let y = 0; y < CONFIG.LCD_HEIGHT; y++) {
         for (let x = 0; x < CONFIG.LCD_WIDTH; x++) {
@@ -968,23 +1363,17 @@
         }
       }
 
-      // 2. Vẽ bóng đổ LCD cho các pixel đang bật
       ctx.fillStyle = shadow;
       for (let y = 0; y < CONFIG.LCD_HEIGHT; y++) {
         for (let x = 0; x < CONFIG.LCD_WIDTH; x++) {
-          if (fb[y][x]) {
-            ctx.fillRect(x * S + 1.5, y * S + 1.5, size, size);
-          }
+          if (fb[y][x]) ctx.fillRect(x * S + 1.5, y * S + 1.5, size, size);
         }
       }
 
-      // 3. Vẽ pixel mực LCD thật
       ctx.fillStyle = ink;
       for (let y = 0; y < CONFIG.LCD_HEIGHT; y++) {
         for (let x = 0; x < CONFIG.LCD_WIDTH; x++) {
-          if (fb[y][x]) {
-            ctx.fillRect(x * S, y * S, size, size);
-          }
+          if (fb[y][x]) ctx.fillRect(x * S, y * S, size, size);
         }
       }
     }
@@ -993,88 +1382,213 @@
       return String(n).padStart(2, "0");
     }
 
+    // Tọa độ tối đa 4 cục phân ở góc phải màn hình
+    const POOP_SLOTS = [
+      { x: 25, y: 9 },
+      { x: 19, y: 9 },
+      { x: 25, y: 2 },
+      { x: 19, y: 2 },
+    ];
+
+    function drawPoops(maxVisibleX = 32) {
+      const frame = runtime.animFrame % 2;
+      for (let i = 0; i < state.poopCount && i < POOP_SLOTS.length; i++) {
+        const slot = POOP_SLOTS[i];
+        if (slot.x < maxVisibleX) {
+          drawSprite(SPRITES.poop[frame], slot.x, slot.y);
+        }
+      }
+    }
+
+    function drawActionScreen(act) {
+      if (act.type === "HATCHING") {
+        if (act.step < 2) {
+          const shakeX = act.step % 2 === 0 ? 10 : 12;
+          drawSprite(SPRITES.egg[act.step % 2], shakeX, 2);
+        } else if (act.step < 4) {
+          drawSprite(SPRITES.eggCrack, 11, 3);
+          drawSprite(SPRITES.sparkle, 4, 2);
+          drawSprite(SPRITES.sparkle, 25, 2);
+        } else {
+          drawSprite(SPRITES.babytchi[act.step % 2], 11, 6);
+          drawSprite(SPRITES.sparkle, 5, 3);
+          drawSprite(SPRITES.sparkle, 24, 3);
+        }
+        return;
+      }
+
+      if (act.type === "EATING") {
+        // 6 bước (0..5): 3 nhịp cắn cơm/kẹo
+        const biteStage = Math.min(2, Math.floor(act.step / 2));
+        const foodFrames = act.payload.food === "meal" ? SPRITES.meal : SPRITES.snack;
+        const mouthOpen = act.step % 2 === 0;
+        drawSprite(foodFrames[biteStage], 4, 8);
+        drawSprite(mouthOpen ? SPRITES.babytchiEat : SPRITES.babytchi[0], 14, 7);
+        return;
+      }
+
+      if (act.type === "FLUSHING") {
+        // Sóng nước quét từ phải sang trái (x = 30 -> -4)
+        const waveX = 30 - act.step * 4;
+        // Vẽ phân chưa bị sóng quét qua
+        drawPoops(waveX);
+        // Vẽ thú đứng né bên trái
+        if (waveX > 14) {
+          drawSprite(SPRITES.babytchi[act.step % 2], 3, 7);
+        }
+        // Vẽ cột sóng nước 4px rộng
+        for (let y = 0; y < CONFIG.LCD_HEIGHT; y++) {
+          const curve = (y + act.step) % 4 === 0 ? 1 : 0;
+          setPx(waveX + curve, y, 1);
+          setPx(waveX + 1 + curve, y, 1);
+          if (y % 2 === 0) setPx(waveX + 3, y, 1);
+        }
+        return;
+      }
+
+      if (act.type === "HAPPY") {
+        const jumpY = act.step % 2 === 0 ? 4 : 7;
+        drawSprite(SPRITES.babytchi[act.step % 2], 11, jumpY);
+        drawSprite(SPRITES.note, 23, act.step % 2 === 0 ? 2 : 4);
+        drawSprite(SPRITES.sparkle, 5, act.step % 2 === 0 ? 3 : 5);
+        return;
+      }
+
+      if (act.type === "REJECT") {
+        const shakeX = act.step % 2 === 0 ? 9 : 13;
+        if (state.stage === "egg") {
+          drawSprite(SPRITES.egg[act.step % 2], shakeX, 2);
+        } else {
+          drawSprite(SPRITES.babytchi[0], shakeX, 7);
+          drawSprite(SPRITES.sweat, shakeX + 11, 4);
+        }
+        return;
+      }
+
+      if (act.type === "POKE_EGG") {
+        const ox = act.step % 2 === 0 ? 12 : 10;
+        drawSprite(SPRITES.egg[act.step % 2], ox, 2);
+        drawSprite(SPRITES.sparkle, 4, 3);
+        drawSprite(SPRITES.sparkle, 25, 3);
+      }
+    }
+
+    function drawStatusScreen() {
+      const page = state.statusPage;
+      if (page === 0) {
+        drawTextCentered("AGE", 1);
+        drawSprite(SPRITES.iconCake, 3, 9);
+        drawText(`${pad2(state.age)} YR`, 11, 9);
+      } else if (page === 1) {
+        drawTextCentered("WEIGHT", 1);
+        drawSprite(SPRITES.iconScale, 3, 9);
+        drawText(`${pad2(state.weight)} LB`, 11, 9);
+      } else if (page === 2) {
+        drawTextCentered("DISC", 1);
+        drawRectOutline(2, 8, 28, 6);
+        const steps = Math.round(state.discipline / CONFIG.DISCIPLINE_STEP);
+        for (let i = 0; i < steps && i < 4; i++) {
+          drawRectFill(4 + i * 6, 10, 5, 2);
+        }
+      } else if (page === 3) {
+        drawTextCentered("HUNGER", 1);
+        for (let i = 0; i < CONFIG.MAX_HEARTS; i++) {
+          const sp = i < state.hunger ? SPRITES.heartFull : SPRITES.heartEmpty;
+          drawSprite(sp, 1 + i * 8, 8);
+        }
+      } else {
+        drawTextCentered("HAPPY", 1);
+        for (let i = 0; i < CONFIG.MAX_HEARTS; i++) {
+          const sp = i < state.happy ? SPRITES.heartFull : SPRITES.heartEmpty;
+          drawSprite(sp, 1 + i * 8, 8);
+        }
+      }
+    }
+
     function drawScreen() {
       clearFB();
 
-      if (state.toastTicks > 0) {
-        // Hiện thông báo ngắn gọn trên màn LCD (vd: "STEP 2")
-        drawTextCentered(state.toastText, 5);
+      if (runtime.toastTicks > 0) {
+        drawTextCentered(runtime.toastText, 5);
+      } else if (runtime.action) {
+        drawActionScreen(runtime.action);
       } else if (state.screen === "CLOCK_SET") {
         drawTextCentered("SET TIME", 1);
-        const hh = pad2(state.clockHour);
-        const mm = pad2(state.clockMinute);
-        const blinkOff = state.animFrame % 2 === 1;
-
-        const hText = state.clockSetField === "hour" && blinkOff ? "  " : hh;
-        const mText = state.clockSetField === "minute" && blinkOff ? "  " : mm;
-        // Vẽ cố định tọa độ để không bị nhảy ngang khi nhấp nháy
+        const blinkOff = runtime.animFrame % 2 === 1;
+        const hText = state.clockSetField === "hour" && blinkOff ? "  " : pad2(state.clockHour);
+        const mText = state.clockSetField === "minute" && blinkOff ? "  " : pad2(state.clockMinute);
         drawText(hText, 6, 8);
         drawText(":", 15, 8);
         drawText(mText, 18, 8);
-
-        // Gạch chân báo vị trí đang chỉnh
         const ulStart = state.clockSetField === "hour" ? 6 : 18;
         for (let x = ulStart; x < ulStart + 7; x++) setPx(x, 14, 1);
       } else if (state.screen === "CLOCK_VIEW") {
         drawTextCentered("CLOCK", 1);
-        const sep = state.animFrame % 2 === 0 ? ":" : " ";
+        const sep = runtime.animFrame % 2 === 0 ? ":" : " ";
         drawText(pad2(state.clockHour), 6, 8);
         drawText(sep, 15, 8);
         drawText(pad2(state.clockMinute), 18, 8);
+      } else if (state.screen === "FEED_MENU") {
+        drawText(state.feedOption === 0 ? ">MEAL" : " MEAL", 3, 2);
+        drawText(state.feedOption === 1 ? ">SNACK" : " SNACK", 3, 9);
+      } else if (state.screen === "STATUS") {
+        drawStatusScreen();
       } else {
-        // Màn hình chính Bước 1: Quả trứng 2 frame
-        const frame = state.pokeTicks > 0 ? (state.pokeTicks % 2) : (state.animFrame % 2);
-        const offsetX = state.pokeTicks > 0 ? (state.pokeTicks % 2 === 0 ? 11 : 9) : 10;
-        drawSprite(SPRITES.egg[frame], offsetX, 3);
-
-        if (state.pokeTicks > 0) {
-          drawSprite(SPRITES.sparkle, 4, 3);
-          drawSprite(SPRITES.sparkle, 25, 3);
+        // Màn hình chính
+        if (state.stage === "egg") {
+          drawSprite(SPRITES.egg[runtime.animFrame % 2], 11, 2);
+        } else {
+          const f = runtime.animFrame % 2;
+          drawSprite(SPRITES.babytchi[f], state.petX, 7, state.petDir < 0);
+          drawPoops();
         }
-
-        if (state.paused) {
-          drawText("P", 1, 1);
-        }
+        if (state.paused) drawText("P", 1, 1);
       }
 
       renderFBToCanvas();
       syncIconsAndUI();
     }
 
-    function showToast(text, ticks = 3) {
-      state.toastText = text;
-      state.toastTicks = ticks;
-      drawScreen();
-    }
-
     function syncIconsAndUI() {
-      // 8 icon hàng trên & dưới
+      const attn = isAttentionNeeded();
+
       document.querySelectorAll(".lcd-icon").forEach((el) => {
         const idx = Number(el.dataset.icon);
         el.classList.remove("active", "blink");
         if (idx === 7) {
-          if (state.attentionActive) el.classList.add("blink");
-        } else if (state.screen === "MAIN" && state.selectedIcon === idx) {
+          if (attn) el.classList.add("blink");
+        } else if (
+          (state.screen === "MAIN" && state.selectedIcon === idx) ||
+          (state.screen === "FEED_MENU" && idx === 0) ||
+          (state.screen === "STATUS" && idx === 5)
+        ) {
           el.classList.add("active");
         }
       });
 
       lcdGlass.classList.toggle("lights-off", state.lightsOff);
-
-      // Cập nhật title tab khi thú gọi Attention
-      document.title = state.attentionActive
+      document.title = attn
         ? "[!] Thú đang gọi! - Tamagotchi 96"
         : "Tamagotchi Gen 1 (1996)";
 
       // Bảng Debug
       document.getElementById("dbgState").textContent = state.paused ? "PAUSED" : state.screen;
       document.getElementById("dbgClock").textContent = `${pad2(state.clockHour)}:${pad2(state.clockMinute)}`;
-      document.getElementById("dbgStage").textContent = state.stage.toUpperCase();
+      document.getElementById("dbgStage").textContent = state.species.toUpperCase();
+      document.getElementById("dbgAgeWt").textContent = `${state.age}y / ${state.weight}lb`;
+      document.getElementById("dbgStats").textContent = `${state.hunger}/4 · ${state.happy}/4`;
+      document.getElementById("dbgPoop").textContent = `${state.poopCount}/${CONFIG.MAX_POOPS}`;
       document.getElementById("dbgCM").textContent = state.careMistakes;
-      document.getElementById("dbgDM").textContent = state.disciplineMistakes;
-      document.getElementById("dbgDisc").textContent = `${state.discipline}%`;
-      document.getElementById("dbgIcon").textContent =
-        state.selectedIcon >= 0 ? ICON_NAMES[state.selectedIcon] : "NONE";
+      document.getElementById("dbgDM").textContent = `${state.disciplineMistakes} (${state.discipline}%)`;
+
+      const nextEl = document.getElementById("dbgNext");
+      if (state.stage === "egg") {
+        const rem = Math.max(0, CONFIG.STAGE_DURATION_MIN.egg - state.stageAgeMin);
+        nextEl.textContent = `Hatch ${rem}m`;
+      } else {
+        const rem = Math.max(0, CONFIG.STAGE_DURATION_MIN.baby - state.stageAgeMin);
+        nextEl.textContent = rem > 0 ? `Child ${rem}m` : "Step 4";
+      }
     }
 
     /* =====================================================================
@@ -1087,13 +1601,11 @@
     function handleButtonA() {
       Sound.unlock();
       haptic();
+      if (runtime.action) return;
 
       if (state.screen === "CLOCK_SET") {
-        if (state.clockSetField === "hour") {
-          state.clockHour = (state.clockHour + 1) % 24;
-        } else {
-          state.clockMinute = (state.clockMinute + 1) % 60;
-        }
+        if (state.clockSetField === "hour") state.clockHour = (state.clockHour + 1) % 24;
+        else state.clockMinute = (state.clockMinute + 1) % 60;
         Sound.beep();
         drawScreen();
         return;
@@ -1106,7 +1618,20 @@
         return;
       }
 
-      // Ở màn MAIN: xoay vòng 7 icon (0..6) rồi về -1 (không chọn Attention)
+      if (state.screen === "FEED_MENU") {
+        state.feedOption = state.feedOption === 0 ? 1 : 0;
+        Sound.beep();
+        drawScreen();
+        return;
+      }
+
+      if (state.screen === "STATUS") {
+        state.statusPage = (state.statusPage + 1) % 5;
+        Sound.beep();
+        drawScreen();
+        return;
+      }
+
       state.selectedIcon = state.selectedIcon >= 6 ? -1 : state.selectedIcon + 1;
       Sound.beep();
       drawScreen();
@@ -1115,6 +1640,7 @@
     function handleButtonB() {
       Sound.unlock();
       haptic();
+      if (runtime.action) return;
 
       if (state.screen === "CLOCK_SET") {
         if (state.clockSetField === "hour") {
@@ -1122,7 +1648,9 @@
           Sound.beep();
         } else {
           state.screen = "MAIN";
+          state.lastRealTs = Date.now();
           Sound.confirm();
+          saveState();
         }
         drawScreen();
         return;
@@ -1135,33 +1663,119 @@
         return;
       }
 
+      if (state.screen === "FEED_MENU") {
+        if (state.feedOption === 0) {
+          // MEAL
+          if (state.hunger >= CONFIG.MAX_HEARTS) {
+            state.screen = "MAIN";
+            Sound.reject();
+            startAction("REJECT", 4);
+            return;
+          }
+          state.hunger = Math.min(CONFIG.MAX_HEARTS, state.hunger + CONFIG.MEAL_HUNGER);
+          state.weight = Math.min(CONFIG.MAX_WEIGHT, state.weight + CONFIG.MEAL_WEIGHT);
+          state.hungerTimerMin = 0;
+          state.screen = "MAIN";
+          saveState();
+          Sound.bite();
+          startAction("EATING", 6, { food: "meal" });
+        } else {
+          // SNACK
+          if (state.weight >= CONFIG.MAX_WEIGHT) {
+            state.screen = "MAIN";
+            Sound.reject();
+            startAction("REJECT", 4);
+            return;
+          }
+          state.happy = Math.min(CONFIG.MAX_HEARTS, state.happy + CONFIG.SNACK_HAPPY);
+          state.weight = Math.min(CONFIG.MAX_WEIGHT, state.weight + CONFIG.SNACK_WEIGHT);
+          state.happyTimerMin = 0;
+          state.screen = "MAIN";
+          saveState();
+          Sound.bite();
+          startAction("EATING", 6, { food: "snack" });
+        }
+        return;
+      }
+
+      if (state.screen === "STATUS") {
+        state.statusPage = (state.statusPage + 1) % 5;
+        Sound.beep();
+        drawScreen();
+        return;
+      }
+
       // Ở màn MAIN
       if (state.selectedIcon === -1) {
-        // Không chọn icon -> B mở màn hình đồng hồ (chuẩn 1996)
         state.screen = "CLOCK_VIEW";
         Sound.beep();
         drawScreen();
         return;
       }
 
-      // Nút Light chạy được luôn ở Bước 1 cho vui
-      if (state.selectedIcon === 1) {
-        state.lightsOff = !state.lightsOff;
-        Sound.confirm();
+      const icon = state.selectedIcon;
+
+      // Icon 5: STATUS (xem được kể cả lúc còn là trứng)
+      if (icon === 5) {
+        state.statusPage = 0;
+        state.screen = "STATUS";
         state.selectedIcon = -1;
+        Sound.confirm();
         drawScreen();
         return;
       }
 
-      // Các icon còn lại sẽ nối logic ở Bước 2 & 3
-      Sound.confirm();
-      showToast(ICON_NAMES[state.selectedIcon], 3);
+      // Icon 1: LIGHT
+      if (icon === 1) {
+        state.lightsOff = !state.lightsOff;
+        state.selectedIcon = -1;
+        Sound.confirm();
+        saveState();
+        drawScreen();
+        return;
+      }
+
+      // Còn lại nếu đang là trứng thì từ chối
+      if (state.stage === "egg") {
+        state.selectedIcon = -1;
+        Sound.reject();
+        startAction("REJECT", 4);
+        return;
+      }
+
+      // Icon 0: FEED
+      if (icon === 0) {
+        state.feedOption = 0;
+        state.screen = "FEED_MENU";
+        state.selectedIcon = -1;
+        Sound.confirm();
+        drawScreen();
+        return;
+      }
+
+      // Icon 4: TOILET
+      if (icon === 4) {
+        state.selectedIcon = -1;
+        if (state.poopCount === 0) {
+          Sound.reject();
+          startAction("REJECT", 4);
+          return;
+        }
+        Sound.flush();
+        startAction("FLUSHING", 9);
+        return;
+      }
+
+      // Icon 2 (Game), 3 (Medicine), 6 (Discipline) -> Bước 3
       state.selectedIcon = -1;
+      Sound.beep();
+      showToast("STEP 3", 3);
     }
 
     function handleButtonC() {
       Sound.unlock();
       haptic();
+      if (runtime.action) return;
 
       if (state.screen === "CLOCK_SET") {
         if (state.clockSetField === "minute") {
@@ -1174,53 +1788,147 @@
         return;
       }
 
-      if (state.screen === "CLOCK_VIEW") {
+      if (state.screen === "CLOCK_VIEW" || state.screen === "FEED_MENU" || state.screen === "STATUS") {
         state.screen = "MAIN";
         Sound.cancel();
         drawScreen();
         return;
       }
 
-      // Ở màn MAIN: hủy chọn icon hoặc chọc quả trứng rung
       if (state.selectedIcon !== -1) {
         state.selectedIcon = -1;
         Sound.cancel();
-      } else {
-        state.pokeTicks = 4;
-        Sound.happy();
+        drawScreen();
+        return;
       }
-      drawScreen();
+
+      // Chọc thú ở màn MAIN
+      if (state.stage === "egg") {
+        Sound.happy();
+        startAction("POKE_EGG", 4);
+      } else if (state.hunger === 0 || state.happy === 0) {
+        Sound.reject();
+        startAction("REJECT", 4);
+      } else {
+        Sound.happy();
+        startAction("HAPPY", 4);
+      }
     }
 
     /* =====================================================================
-       VÒNG LẶP ANIMATION & ĐỒNG HỒ CƠ BẢN (BƯỚC 1)
+       VÒNG LẶP CHÍNH (500ms/TICK + WALL-CLOCK DELTA CHỐNG PAUSE TAB)
        ===================================================================== */
+    function processElapsedRealTime() {
+      const now = Date.now();
+      const dtSec = Math.max(0, (now - runtime.lastLoopTs) / 1000);
+      runtime.lastLoopTs = now;
+
+      if (state.screen === "CLOCK_SET" || state.paused) return;
+
+      // Nếu tab bị ẩn lâu (>10s), chỉ tính bù tốc độ thực x1 để tránh chết oan khi bật x60
+      const effectiveSpeed = dtSec > 10 ? 1 : CONFIG.SPEEDS[state.speedIndex];
+      state.clockSecondAcc += dtSec * effectiveSpeed;
+
+      let minsToSim = Math.floor(state.clockSecondAcc / 60);
+      if (minsToSim > 0) {
+        state.clockSecondAcc -= minsToSim * 60;
+        minsToSim = Math.min(minsToSim, CONFIG.MAX_OFFLINE_CATCHUP_MIN);
+        const silent = minsToSim > 2;
+        simulateMinutes(minsToSim, silent);
+      }
+    }
+
     setInterval(() => {
-      state.animFrame++;
+      runtime.animFrame++;
+      processElapsedRealTime();
 
-      if (state.toastTicks > 0) state.toastTicks--;
-      if (state.pokeTicks > 0) state.pokeTicks--;
+      if (runtime.toastTicks > 0) runtime.toastTicks--;
 
-      // Đồng hồ chạy khi đã đặt giờ và không Pause
-      if (state.screen !== "CLOCK_SET" && !state.paused) {
-        const speed = CONFIG.SPEEDS[state.speedIndex];
-        state.clockSecondAcc += 0.5 * speed; // mỗi tick 500ms
-        while (state.clockSecondAcc >= 60) {
-          state.clockSecondAcc -= 60;
-          state.clockMinute++;
-          if (state.clockMinute >= 60) {
-            state.clockMinute = 0;
-            state.clockHour = (state.clockHour + 1) % 24;
+      // Xử lý tiến trình animation
+      if (runtime.action) {
+        const act = runtime.action;
+        act.step++;
+        if (act.type === "EATING" && act.step % 2 === 0 && act.step < act.maxSteps) {
+          Sound.bite();
+        }
+        if (act.step >= act.maxSteps) {
+          const finishedType = act.type;
+          runtime.action = null;
+          if (finishedType === "EATING") {
+            Sound.happy();
+            startAction("HAPPY", 4);
+            return;
           }
+          if (finishedType === "FLUSHING") {
+            state.poopCount = 0;
+            saveState();
+            Sound.happy();
+            startAction("HAPPY", 4);
+            return;
+          }
+        }
+      } else if (state.screen === "MAIN" && state.stage !== "egg" && !state.paused) {
+        // Babytchi tự đi qua lại (chừa chỗ bên phải nếu có phân)
+        if (runtime.animFrame % 2 === 0) {
+          const maxX = state.poopCount > 0 ? 8 : 20;
+          const minX = 2;
+          let nextX = state.petX + state.petDir * 2;
+          if (nextX > maxX) {
+            nextX = maxX;
+            state.petDir = -1;
+          } else if (nextX < minX) {
+            nextX = minX;
+            state.petDir = 1;
+          } else if (Math.random() < 0.2) {
+            state.petDir *= -1;
+          }
+          state.petX = nextX;
         }
       }
 
+      // Auto-save định kỳ mỗi ~10 giây
+      runtime.saveCounter++;
+      if (runtime.saveCounter >= 20) {
+        runtime.saveCounter = 0;
+        if (state.screen !== "CLOCK_SET") saveState();
+      }
+
       drawScreen();
-    }, 500);
+    }, 450);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        processElapsedRealTime();
+        drawScreen();
+      } else if (state.screen !== "CLOCK_SET") {
+        saveState();
+      }
+    });
 
     /* =====================================================================
-       ARCHIVE MODAL (SẴN KHUNG 6 BÓNG ĐEN ADULT)
+       UI ĐỒNG BỘ, ARCHIVE & SAVE/LOAD MODAL
        ===================================================================== */
+    function applyThemeUI() {
+      const theme = CONFIG.THEMES[state.themeIndex] || CONFIG.THEMES[0];
+      document.body.dataset.theme = theme.id;
+      document.getElementById("btnTheme").textContent = `Vỏ: ${theme.label}`;
+    }
+
+    function applyToolbarUI() {
+      const spd = CONFIG.SPEEDS[state.speedIndex] || 1;
+      const btnSpeed = document.getElementById("btnSpeed");
+      btnSpeed.textContent = `Tốc độ: x${spd}`;
+      btnSpeed.classList.toggle("on", spd > 1);
+
+      const btnPause = document.getElementById("btnPause");
+      btnPause.textContent = `Pause: ${state.paused ? "Bật" : "Tắt"}`;
+      btnPause.classList.toggle("on", state.paused);
+
+      const btnSound = document.getElementById("btnSound");
+      btnSound.textContent = `Loa: ${state.soundEnabled ? "BẬT" : "TẮT"}`;
+      btnSound.classList.toggle("on", state.soundEnabled);
+    }
+
     function renderArchive() {
       const saved = JSON.parse(localStorage.getItem(CONFIG.ARCHIVE_KEY) || "{}");
       const unlockedCount = Object.keys(saved).length;
@@ -1241,16 +1949,23 @@
       });
     }
 
+    function encodeSave(obj) {
+      return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+    }
+
+    function decodeSave(str) {
+      return JSON.parse(decodeURIComponent(escape(atob(str.trim()))));
+    }
+
     /* =====================================================================
-       GẮN SỰ KIỆN UI & PHÍM TẮT
+       GẮN SỰ KIỆN NÚT & PHÍM TẮT
        ===================================================================== */
     document.getElementById("btnA").addEventListener("click", handleButtonA);
     document.getElementById("btnB").addEventListener("click", handleButtonB);
     document.getElementById("btnC").addEventListener("click", handleButtonC);
 
-    // Phím tắt PC: A / S / D
     window.addEventListener("keydown", (e) => {
-      if (e.repeat) return;
+      if (e.repeat || e.target.tagName === "TEXTAREA") return;
       const k = e.key.toLowerCase();
       if (k === "a") { flashBtn("btnA"); handleButtonA(); }
       if (k === "s") { flashBtn("btnB"); handleButtonB(); }
@@ -1263,39 +1978,73 @@
       setTimeout(() => el.classList.remove("pressed"), 110);
     }
 
-    // Đổi vỏ máy
-    document.getElementById("btnTheme").addEventListener("click", (e) => {
+    document.getElementById("btnTheme").addEventListener("click", () => {
       state.themeIndex = (state.themeIndex + 1) % CONFIG.THEMES.length;
-      const theme = CONFIG.THEMES[state.themeIndex];
-      document.body.dataset.theme = theme.id;
-      e.target.textContent = `Vỏ: ${theme.label}`;
+      applyThemeUI();
+      saveState();
       drawScreen();
     });
 
-    // Bật/tắt loa
-    document.getElementById("btnSound").addEventListener("click", (e) => {
-      const on = Sound.toggle();
-      e.target.textContent = `Loa: ${on ? "BẬT" : "TẮT"}`;
-      e.target.classList.toggle("on", on);
+    document.getElementById("btnSound").addEventListener("click", () => {
+      state.soundEnabled = Sound.toggle();
+      applyToolbarUI();
+      saveState();
     });
 
-    // Đổi tốc độ x1 / x4 / x60
-    document.getElementById("btnSpeed").addEventListener("click", (e) => {
+    document.getElementById("btnSpeed").addEventListener("click", () => {
       state.speedIndex = (state.speedIndex + 1) % CONFIG.SPEEDS.length;
-      const spd = CONFIG.SPEEDS[state.speedIndex];
-      e.target.textContent = `Tốc độ: x${spd}`;
-      e.target.classList.toggle("on", spd > 1);
+      applyToolbarUI();
+      saveState();
     });
 
-    // Pause
-    document.getElementById("btnPause").addEventListener("click", (e) => {
+    document.getElementById("btnPause").addEventListener("click", () => {
       state.paused = !state.paused;
-      e.target.textContent = `Pause: ${state.paused ? "Bật" : "Tắt"}`;
-      e.target.classList.toggle("on", state.paused);
+      runtime.lastLoopTs = Date.now();
+      applyToolbarUI();
+      saveState();
       drawScreen();
     });
 
-    // Archive Modal
+    document.getElementById("btnReset").addEventListener("click", () => {
+      if (!confirm("Reset máy về lại từ quả trứng mới?")) return;
+      const keepTheme = state.themeIndex;
+      const keepSound = state.soundEnabled;
+      localStorage.removeItem(CONFIG.STORAGE_KEY);
+      state = createInitialState();
+      state.themeIndex = keepTheme;
+      state.soundEnabled = keepSound;
+      runtime.action = null;
+      runtime.toastTicks = 0;
+      Sound.cancel();
+      applyThemeUI();
+      applyToolbarUI();
+      drawScreen();
+    });
+
+    // Nút Debug Bước 2
+    document.getElementById("btnSkip1").addEventListener("click", () => {
+      if (state.screen === "CLOCK_SET") return;
+      simulateMinutes(1, false);
+      drawScreen();
+    });
+
+    document.getElementById("btnSkip5").addEventListener("click", () => {
+      if (state.screen === "CLOCK_SET") return;
+      simulateMinutes(5, false);
+      drawScreen();
+    });
+
+    document.getElementById("btnAddPoop").addEventListener("click", () => {
+      if (state.stage === "egg") return;
+      if (state.poopCount < CONFIG.MAX_POOPS) {
+        state.poopCount++;
+        Sound.beep();
+        saveState();
+        drawScreen();
+      }
+    });
+
+    // Modal Archive
     const archiveModal = document.getElementById("archiveModal");
     document.getElementById("btnArchive").addEventListener("click", () => {
       renderArchive();
@@ -1308,38 +2057,60 @@
       if (e.target === archiveModal) archiveModal.classList.remove("open");
     });
 
-    // Reset máy
-    document.getElementById("btnReset").addEventListener("click", () => {
-      const keepTheme = state.themeIndex;
-      state = createInitialState();
-      state.themeIndex = keepTheme;
-      Sound.cancel();
-      document.getElementById("btnPause").textContent = "Pause: Tắt";
-      document.getElementById("btnPause").classList.remove("on");
-      document.getElementById("btnSpeed").textContent = "Tốc độ: x1";
-      document.getElementById("btnSpeed").classList.remove("on");
-      drawScreen();
+    // Modal Save / Load
+    const saveModal = document.getElementById("saveModal");
+    const saveBox = document.getElementById("saveStringBox");
+    const saveMsg = document.getElementById("saveMsg");
+
+    document.getElementById("btnSaveModal").addEventListener("click", () => {
+      saveState();
+      saveBox.value = encodeSave(state);
+      saveMsg.textContent = "Đã tạo mã save hiện tại.";
+      saveModal.classList.add("open");
     });
 
-    // Nút Test nhanh ở Bước 1
-    document.getElementById("btnTestAttn").addEventListener("click", () => {
-      state.attentionActive = !state.attentionActive;
-      if (state.attentionActive) Sound.call();
-      syncIconsAndUI();
+    document.getElementById("btnCloseSave").addEventListener("click", () => {
+      saveModal.classList.remove("open");
+    });
+    saveModal.addEventListener("click", (e) => {
+      if (e.target === saveModal) saveModal.classList.remove("open");
     });
 
-    document.getElementById("btnTestLight").addEventListener("click", () => {
-      state.lightsOff = !state.lightsOff;
-      Sound.beep();
-      syncIconsAndUI();
+    document.getElementById("btnCopySave").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(saveBox.value);
+        saveMsg.textContent = "Đã copy mã save vào clipboard!";
+      } catch {
+        saveBox.select();
+        document.execCommand("copy");
+        saveMsg.textContent = "Đã chọn mã — mày copy tay nhé.";
+      }
     });
 
-    document.getElementById("btnTestEvolveSfx").addEventListener("click", () => {
-      Sound.evolve();
+    document.getElementById("btnImportSave").addEventListener("click", () => {
+      try {
+        const imported = decodeSave(saveBox.value);
+        if (!imported || imported.version !== 2) throw new Error("invalid");
+        state = Object.assign(createInitialState(), imported);
+        state.lastRealTs = Date.now();
+        Sound.setEnabled(state.soundEnabled);
+        applyThemeUI();
+        applyToolbarUI();
+        saveState();
+        drawScreen();
+        saveMsg.textContent = "Khôi phục save thành công!";
+        setTimeout(() => saveModal.classList.remove("open"), 600);
+      } catch {
+        saveMsg.textContent = "Mã save không hợp lệ, kiểm tra lại nhé.";
+      }
     });
 
     // Khởi chạy
     renderArchive();
+    if (!loadState()) {
+      applyThemeUI();
+      applyToolbarUI();
+    }
     drawScreen();
   </script>
 </body>
